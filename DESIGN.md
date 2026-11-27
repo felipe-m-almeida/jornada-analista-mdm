@@ -91,6 +91,30 @@ Ciclo: **investigar → ouvir as áreas → reunião → decisão → debriefing
 Recursos: orçamento, capital político (começa em 50) e confiança por área (Compras, Operação,
 Fiscal, Comercial, começam em 50). A Helena abre a diretoria com 3 evidências.
 
+## MDM Academy · Fase 2 — Montando o time de governança (jogável)
+
+O programa foi aprovado, mas ninguém sabe quem decide: Compras e Fiscal disputam o cadastro de
+fornecedor. Mesma fábrica; o almoxarifado virou o **Financeiro** (Sérgio). Conteúdo em
+`src/data/fase2.ts` e `src/data/fase2Mapa.ts`; regras em `src/governanca.ts` (`Mediation`, `mapField`, `startFase2`).
+
+| Etapa | O que acontece | Regra |
+|---|---|---|
+| Mapear (4 pastas, uma por sala) | dados gerais, fiscais, bancários e condições comerciais: quem responde por cada grupo? | acertou: dono identificado; errou: dono incerto |
+| Ouvir as áreas | Ana, Marta, Sérgio, Dona Rosa e Helena | +5 de confiança; a dica aparece na mediação |
+| Mediação (Ana, Marta e Rita) | 3 falas, uma proposta por fala, em ordem sorteada | separar a posse do registro da posse do grupo de campos: +30, ou metade se o grupo não foi mapeado certo; dar tudo a uma área: +5; empurrar: negativo |
+| Resultado | ≥70 acordo firmado (capital +10); 40–69 parcial; <40 impasse (capital −10, confiança −5) | |
+| Decisão 1: posse | Compras dona, Fiscal dono ou posse por grupo (custa 20 de orçamento: travada sem verba) | |
+| Decisão 2: sponsor | Rita (capital) ou Helena (operação) | |
+| Debriefing | inclui a **matriz RACI do fornecedor** montada do modelo e do que o jogador mapeou | |
+
+As escolhas da fase 1 voltam: a promessa de resultado rápido é cobrada pela Rita (capital −10);
+quem começou por Fornecedor chega com a Marta aberta (+10 de acordo); orçamento abaixo de 20 trava
+a posse por grupo. Quem entra direto na fase 2 começa com um piloto aprovado (60% do orçamento).
+O debriefing da fase 1 leva direto para a fase 2.
+
+As cenas Investigation, Meeting, Decision e Debrief são genéricas: cada fase registra o seu
+conteúdo em `investigacoes.ts`, `reunioes.ts`, `decisoes.ts` e `debriefs.ts`.
+
 ## Avatares
 
 Depois de escolher o capítulo, o jogador escolhe um avatar. Os três são caricaturas para quem

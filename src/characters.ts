@@ -169,6 +169,7 @@ export const CHARS: Record<string, CharDef> = {
   rosa:   { hair: 'curto', acc: ['colete'], pal: { ...base, ...BROWN, ...cloth(C.g, '#257a4a', C.db, '#1f2a58'), h: C.k, j: C.dg, y: C.y, c: C.o } },
   marta:  { hair: 'longo', acc: ['oculos'], pal: { ...base, ...LIGHT, ...cloth(C.pu, '#3f1a3f', C.db, '#1f2a58'), h: '#2b2233', j: '#4a3b5c', g: '#c8c8e0' } },
   cfo:    { hair: 'longo', acc: ['oculos'], pal: { ...base, ...LIGHT, ...cloth('#7a2448', '#4a1530', C.k, '#0e0f18'), h: '#b0602e', j: '#e0a060', g: C.y } },
+  sergio: { hair: 'curto', acc: ['oculos', 'gravata'], pal: { ...base, ...BROWN, ...cloth(C.w, '#c0c8d8', C.dg, '#262b44'), h: '#3a3a4a', j: '#6a6a7a', g: C.k, w: C.w, x: C.b } },
   bruno:  { hair: 'curto', acc: ['fone'], pal: { ...base, ...LIGHT, ...cloth(C.dg, '#262b44', C.k, '#0e0f18'), h: C.o, j: C.y, a: C.gr, r: C.lb } },
 };
 

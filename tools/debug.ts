@@ -3,6 +3,7 @@
 import Phaser from 'phaser';
 import { charTex } from '../src/gfx';
 import { CHARS, type Facing } from '../src/characters';
+import { SYMPTOMS } from '../src/data/fase1';
 
 const game = () => (window as unknown as { __jogo: Phaser.Game }).__jogo;
 
@@ -95,7 +96,7 @@ export function academyToMeeting(rights = [true, true, true, false]) {
     w.encounter(w.ents.find((v: AnyScene) => v.e.symptom === id).e); step(80);
     const s = sceneOf<AnyScene>('Investigation');
     tap('Enter', 40);
-    const p = s.order.indexOf(s.s.right); pos.push('ABC'[p]);
+    const sy = SYMPTOMS[id], p = (s.q.options as string[]).indexOf(sy.causes[sy.right]); pos.push('ABC'[p]);
     for (let i = 0; i < (rights[k] ? p : (p + 1) % 3); i++) tap('ArrowDown', 4);
     tap('Enter', 60); tap('Enter', 60); skip(); step(10);
   });
@@ -105,4 +106,29 @@ export function academyToMeeting(rights = [true, true, true, false]) {
   w.ents.find((v: AnyScene) => v.e.pal === 'cfo').e.talk(); step(5); skip(); step(90);
   step(80);
   return pos;
+}
+
+/** fase 2 até a mediação: mapeia as pastas (rights[i] = acertar o dono) e ouve as áreas */
+export function fase2ToMediation(rights = [true, true, true, true], talkTo = ['helena', 'ana', 'marta', 'sergio', 'rosa']) {
+  const g = game();
+  for (let i = 0; i < 200 && !g.scene.getScene('Title').sys.isActive(); i++) step(5);
+  g.scene.getScene('Title').scene.start('World', { chapter: -2, carry: false });
+  step(30);
+  const w = sceneOf<AnyScene>('World');
+  const skip = () => { for (let n = 0; w.dialog.active && n < 80; n++) tap('Enter', 4); };
+  skip(); step(20);
+  ['gerais', 'comerciais', 'bancarios', 'fiscais'].forEach((id, k) => {
+    w.encounter(w.ents.find((v: AnyScene) => v.e.field === id).e); step(80);
+    const s = sceneOf<AnyScene>('Investigation');
+    tap('Enter', 40);
+    const names = s.q.options as string[];
+    const rightName = ({ gerais: 'Compras', comerciais: 'Compras', bancarios: 'Financeiro', fiscais: 'Fiscal' } as Record<string, string>)[id];
+    const p = names.indexOf(rightName);
+    for (let i = 0; i < (rights[k] ? p : (p + 1) % 3); i++) tap('ArrowDown', 4);
+    tap('Enter', 60); tap('Enter', 60); skip(); step(10);
+  });
+  const talk = (pal: string) => { w.ents.find((v: AnyScene) => v.e.pal === pal).e.talk(); step(5); skip(); };
+  talkTo.forEach(talk); talk('helena');
+  step(30);
+  w.ents.find((v: AnyScene) => v.e.pal === 'cfo').e.talk(); step(5); skip(); step(170);
 }

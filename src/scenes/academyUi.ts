@@ -30,3 +30,9 @@ export function cursor(scene: Phaser.Scene, x: number, y: number) {
   scene.tweens.add({ targets: c, x: x + 3, duration: 300, yoyo: true, repeat: -1 });
   return c;
 }
+
+/** cor de cada tom usado pelas regras (reunioes.ts) */
+export function toneColor(t: string): string {
+  const map: Record<string, string> = { ...ARG_COLOR, good: C.lg, mid: C.y, bad: C.o, info: C.cy, dim: C.l, gray: C.gr, w: C.w };
+  return map[t] ?? C.w;
+}

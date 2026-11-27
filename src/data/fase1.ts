@@ -79,7 +79,7 @@ export const OBJECTIONS: Objection[] = [
     hint: 'Seu Jorge disse que a Helena acompanha as paradas de linha de perto.', hintFrom: 'jorge' },
   { who: 'Rita (CFO)', char: 'cfo', text: 'Por que agora? O que acontece se não fizermos nada este ano?', wants: 'risco',
     hint: 'A Marta lembrou: multa fiscal assusta mais que qualquer custo.', hintFrom: 'marta' },
-  { who: 'Rita (CFO)', char: 'cfo', text: 'Cada área me traz um número de clientes. Por que eu acreditaria no seu?', wants: 'financeiro',
+  { who: 'Rita (CFO)', char: 'cfo', text: 'Cada área me traz um número de clientes. Por que confiar no seu?', wants: 'financeiro',
     hint: 'A Ana comentou que a CFO desconfia de quem não explica de onde vem o número.', hintFrom: 'ana' },
 ];
 

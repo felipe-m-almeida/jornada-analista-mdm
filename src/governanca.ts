@@ -1,13 +1,14 @@
 // Regras do modo MDM Academy (fases de governança). Sem Phaser: usado nas cenas e nos testes.
 // O jogador não corrige cadastro: investiga sintomas, ouve as áreas, convence a diretoria e decide.
 import type { Symptom, Objection, DomainOption } from './data/fase1';
+import type { FieldGroup, MedRound } from './data/fase2';
 import { shuffle } from './state';
 
 export type ArgType = 'financeiro' | 'operacional' | 'risco';
-export type Area = 'compras' | 'operacao' | 'fiscal' | 'comercial';
+export type Area = 'compras' | 'operacao' | 'fiscal' | 'comercial' | 'financeiro';
 
 export const ARG_NAME: Record<ArgType, string> = { financeiro: 'FINANCEIRO', operacional: 'OPERACIONAL', risco: 'RISCO' };
-export const AREA_NAME: Record<Area, string> = { compras: 'Compras', operacao: 'Operação', fiscal: 'Fiscal', comercial: 'Comercial' };
+export const AREA_NAME: Record<Area, string> = { compras: 'Compras', operacao: 'Operação', fiscal: 'Fiscal', comercial: 'Comercial', financeiro: 'Financeiro' };
 
 export interface Evidence { id: string; type: ArgType; strong: boolean; title: string; text: string }
 
@@ -22,6 +23,12 @@ export interface AcademyState {
   domain?: DomainOption['id'];
   slots: Record<string, number>;          // em que letra fica a resposta certa de cada sintoma
   deck: number[];
+  // fase 2
+  owners: Record<string, { area: Area; right: boolean }>;   // grupo de campos -> dono que o jogador apontou
+  acordo?: Outcome;                       // resultado da mediação
+  model?: string;                         // modelo de posse escolhido
+  sponsor?: string;
+  cobrada: boolean;                       // a promessa da fase 1 já foi cobrada
 }
 
 export const A = {} as AcademyState;
@@ -30,8 +37,9 @@ const clamp = (v: number) => Math.max(0, Math.min(100, v));
 export function newAcademy() {
   Object.assign(A, {
     evidences: [], heard: [], capital: 50, orcamento: 0, promessa: false,
-    confianca: { compras: 50, operacao: 50, fiscal: 50, comercial: 50 },
+    confianca: { compras: 50, operacao: 50, fiscal: 50, comercial: 50, financeiro: 50 },
     outcome: undefined, domain: undefined, slots: {}, deck: [],
+    owners: {}, acordo: undefined, model: undefined, sponsor: undefined, cobrada: false,
   });
 }
 
@@ -142,11 +150,100 @@ export function outcomeOf(score: number): Outcome {
     text: 'A diretoria não se convenceu. Libera um piloto pequeno e fica de olho.' };
 }
 
+export interface Effects { capital?: number; orcamento?: number; confianca?: Partial<Record<Area, number>> }
+export function applyEffects(e: Effects) {
+  if (e.capital) A.capital = clamp(A.capital + e.capital);
+  if (e.orcamento) A.orcamento = clamp(A.orcamento + e.orcamento);
+  for (const [k, v] of Object.entries(e.confianca ?? {})) A.confianca[k as Area] = clamp(A.confianca[k as Area] + (v ?? 0));
+}
+
 /** escolha do primeiro domínio: cada opção compra um resultado e adia outro */
 export function decide(opt: DomainOption) {
   A.domain = opt.id;
-  const e = opt.effects;
-  if (e.capital) A.capital = clamp(A.capital + e.capital);
-  if (e.orcamento) A.orcamento = clamp(A.orcamento + e.orcamento);
-  for (const [k, v] of Object.entries(e.confianca ?? {})) A.confianca[k as Area] = clamp(A.confianca[k as Area] + v);
+  applyEffects(opt.effects);
+}
+
+// ---------------------------------------------------------------- fase 2: time de governança
+/** ordem das áreas oferecidas para um grupo de campos, com a certa na posição sorteada */
+export function ownerOrder(f: FieldGroup): number[] {
+  const wrong = shuffle(f.options.map((_, i) => i).filter(i => i !== f.right));
+  wrong.splice(answerSlot(f.id), 0, f.right);
+  return wrong;
+}
+/** o jogador aponta o dono de um grupo de campos */
+export function mapField(f: FieldGroup, chosen: number) {
+  const o = { area: f.options[chosen], right: chosen === f.right };
+  A.owners[f.id] = o;
+  return o;
+}
+export const mapped = (id: string) => !!A.owners[id]?.right;
+
+/** começa a fase 2: sem a fase 1, assume um piloto aprovado; com ela, as escolhas de antes voltam */
+export function startFase2(carry: boolean): { who: string; text: string }[] {
+  const out: { who: string; text: string }[] = [];
+  if (!carry) {
+    newAcademy();
+    Object.assign(A, { capital: 55, orcamento: 60, outcome: outcomeOf(THRESHOLD.piloto) });
+    out.push({ who: '', text: 'Começando direto pela fase 2: a diretoria aprovou um piloto, com 60% do orçamento.' });
+  }
+  A.heard = [];
+  if (A.promessa && !A.cobrada) {
+    A.cobrada = true;
+    A.capital = clamp(A.capital - 10);
+    out.push({ who: 'Rita (CFO)', text: 'Três meses, lembra? Já se passaram dois, e o cadastro continua igual. Capital político -10.' });
+  }
+  if (A.domain === 'fornecedor')
+    out.push({ who: 'Marta (Fiscal)', text: 'Começar por fornecedor foi a escolha certa para nós. Pode contar com o Fiscal nessa conversa.' });
+  if (A.orcamento < 20)
+    out.push({ who: 'Helena (Gerente)', text: 'O orçamento está curto. Se precisar de alguém dedicado para coordenar, não vai ter dinheiro.' });
+  return out;
+}
+
+export interface MedPlay { delta: number; full: boolean; missing: string[] }
+/** mediação: cada rodada, uma proposta. A que separa a posse do registro da posse do campo aproxima as áreas,
+ *  e só convence por inteiro se o jogador mapeou os grupos de campos de que ela fala */
+export class Mediation {
+  score: number;
+  round = 0;
+  picks: string[] = [];
+  constructor(public rounds: MedRound[]) {
+    this.score = A.domain === 'fornecedor' ? 10 : 0;   // a Marta já chega aberta
+  }
+  get done() { return this.round >= this.rounds.length; }
+  get current() { return this.rounds[this.round]; }
+  hintKnown(r = this.current) { return A.heard.includes(r.hintFrom); }
+  play(id: string): MedPlay {
+    if (this.done) throw new Error('mediação encerrada');
+    const opt = this.current.options.find(o => o.id === id);
+    if (!opt) throw new Error('opção inexistente: ' + id);
+    const missing = (opt.needs ?? []).filter(n => !mapped(n));
+    const full = !missing.length;
+    const delta = full ? opt.acordo : Math.round(opt.acordo / 2);
+    this.score = clamp(this.score + delta);
+    applyEffects({ confianca: opt.confianca });
+    this.picks.push(id);
+    this.round++;
+    return { delta, full, missing };
+  }
+  close(): Outcome {
+    const o = mediationOutcome(this.score);
+    A.acordo = o;
+    applyEffects({ capital: o.capital, confianca: o.id === 'minimo' ? { compras: -5, fiscal: -5 } : {} });
+    return o;
+  }
+}
+export const MED_THRESHOLD = { total: 70, piloto: 40 };
+export function mediationOutcome(score: number): Outcome {
+  if (score >= MED_THRESHOLD.total) return { id: 'total', title: 'Acordo firmado', orcamento: 0, capital: 10,
+    text: 'Ana e Marta saem da sala com a divisão clara: cada uma responde pelo que é dela.' };
+  if (score >= MED_THRESHOLD.piloto) return { id: 'piloto', title: 'Acordo parcial', orcamento: 0, capital: 0,
+    text: 'As duas aceitam a proposta, mas sem entusiasmo. Alguns pontos vão voltar a ser discutidos.' };
+  return { id: 'minimo', title: 'Impasse', orcamento: 0, capital: -10,
+    text: 'Ninguém cedeu. A briga pelo cadastro de fornecedor continua, agora com você no meio.' };
+}
+
+/** escolha registrada da fase 2 (modelo de posse ou sponsor) */
+export function choose(kind: 'model' | 'sponsor', id: string, effects: Effects) {
+  A[kind] = id;
+  applyEffects(effects);
 }

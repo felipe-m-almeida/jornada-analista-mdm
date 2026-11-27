@@ -5,6 +5,7 @@ export interface Ent {
   pal?: string;            // NPC
   enemy?: string;          // chave em ENEMIES
   symptom?: string;        // chave em SYMPTOMS (fase da Academy: investigar, não lutar)
+  field?: string;          // chave em FIELDS (fase 2: mapear quem responde pelo grupo de campos)
   mark?: () => boolean;    // "!" amarelo sobre o NPC
   talk?: () => void;
   gone?: boolean;
