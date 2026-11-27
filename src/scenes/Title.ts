@@ -1,9 +1,19 @@
 import Phaser from 'phaser';
 import { C, hex } from '../palette';
 import { W, pixelCam, painter, box, txt, charWalk, charTex, pixelTex } from '../gfx';
-import { press } from '../input';
+import { press, type Action } from '../input';
 import { SFX } from '../sfx';
 import { CHAPTERS } from '../data/chapters';
+import { FASE1 } from '../data/fase1Mapa';
+
+/** módulos da tela inicial e as fases de cada um (chapter < 0 = fase da Governança) */
+interface Module { name: [string, string]; desc: string; color: string; items: { label: string; chapter: number }[] }
+export const MODULES: Module[] = [
+  { name: ['ANÁLISE DE', 'CADASTRO'], desc: 'Corrigir os dados na prática', color: C.y,
+    items: CHAPTERS.map((ch, i) => ({ label: `Fase ${i + 1}: ${ch.title}`, chapter: i })) },
+  { name: ['GOVERNANÇA DE', 'CADASTRO'], desc: 'Decidir e convencer a diretoria', color: C.cy,
+    items: [{ label: `Fase 1: ${FASE1.title}`, chapter: -1 }] },
+];
 import { AVATARS } from '../data/avatars';
 
 /** cidade industrial ao fundo, com chaminés soltando fumaça (título, escolha de avatar e fim) */
@@ -42,10 +52,11 @@ export function skyline(scene: Phaser.Scene) {
 }
 
 export class Title extends Phaser.Scene {
+  mod = -1;          // -1: escolhendo o módulo; senão, índice do módulo aberto
   cur = 0;
   leaving = false;
-  items: Phaser.GameObjects.Text[] = [];
-  cursor!: Phaser.GameObjects.Text;
+  menu!: Phaser.GameObjects.Container;
+  help!: Phaser.GameObjects.Text;
   constructor() { super('Title'); }
 
   create() {
@@ -72,34 +83,56 @@ export class Title extends Phaser.Scene {
     this.tweens.add({ targets: t3, y: 64, duration: 700, delay: 350, ease: 'Bounce.Out' });
     this.tweens.add({ targets: [t2, t3], scaleY: 1.08, duration: 900, yoyo: true, repeat: -1, delay: 1200, ease: 'Sine.InOut' });
 
-    const menu = this.add.container(0, 60).setAlpha(0);
-    const g = this.add.graphics(); box(painter(g), 8, 92, 304, 52); menu.add(g);
-    this.items = CHAPTERS.map((ch, i) => txt(this, `Cap. ${i + 1}: ${ch.title}`, 28, 102 + i * 18));
-    this.cursor = txt(this, '>', 16, 102, C.y);
-    menu.add([...this.items, this.cursor]);
-    this.tweens.add({ targets: menu, y: 0, alpha: 1, duration: 500, delay: 700, ease: 'Back.Out' });
-    this.tweens.add({ targets: this.cursor, x: 19, duration: 350, yoyo: true, repeat: -1 });
-
-    const go = txt(this, 'ENTER para começar', 160, 206, C.lg, 'center');
-    this.tweens.add({ targets: go, alpha: 0.15, duration: 500, yoyo: true, repeat: -1 });
+    this.menu = this.add.container(0, 60).setAlpha(0);
+    this.tweens.add({ targets: this.menu, y: 0, alpha: 1, duration: 500, delay: 700, ease: 'Back.Out' });
+    this.help = txt(this, '', 160, 206, C.lg, 'center');
+    this.tweens.add({ targets: this.help, alpha: 0.15, duration: 500, yoyo: true, repeat: -1 });
+    this.mod = -1; this.cur = 0;
+    this.build();
     txt(this, 'Um RPG sobre gestão de dados mestres', 160, 224, C.l, 'center');
-    this.refresh();
   }
 
-  refresh() {
-    this.items.forEach((t, i) => t.setColor(i === this.cur ? C.y : C.w));
-    this.cursor.y = 102 + this.cur * 18;
+  /** desenha os dois botões de módulo, ou a lista de fases do módulo aberto */
+  build() {
+    this.menu.removeAll(true);
+    const g = this.add.graphics(), r = painter(g);
+    this.menu.add(g);
+    if (this.mod < 0) {
+      MODULES.forEach((m, i) => {
+        const x = 8 + i * 156, on = i === this.cur;
+        if (on) r(x - 2, 90, 152, 56, m.color);
+        box(r, x, 92, 148, 52);
+        const ts = m.name.map((n, j) => txt(this, n, x + 74, 104 + j * 14, on ? m.color : C.w, 'center'));
+        this.menu.add(ts);
+        if (on) this.tweens.add({ targets: ts, y: '-=2', duration: 300, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
+      });
+      r(8, 148, 304, 16, 'rgba(20,22,42,.85)');
+      this.menu.add(txt(this, MODULES[this.cur].desc, 160, 152, MODULES[this.cur].color, 'center'));
+      this.help.setText('ENTER para escolher');
+      return;
+    }
+    const m = MODULES[this.mod];
+    box(r, 8, 92, 304, 30 + m.items.length * 18);
+    this.menu.add(txt(this, m.name.join(' '), 160, 100, m.color, 'center'));
+    m.items.forEach((it, i) => this.menu.add(txt(this, it.label, 28, 118 + i * 18, i === this.cur ? C.y : C.w)));
+    const cursor = txt(this, '>', 16, 118 + this.cur * 18, C.y);
+    this.tweens.add({ targets: cursor, x: 19, duration: 350, yoyo: true, repeat: -1 });
+    this.menu.add(cursor);
+    this.help.setText('ENTER começar   X voltar');
   }
 
   update() {
     if (this.leaving) return;
-    const n = CHAPTERS.length;
-    if (press('up')) { this.cur = (this.cur + n - 1) % n; SFX.blip(); this.refresh(); }
-    if (press('down')) { this.cur = (this.cur + 1) % n; SFX.blip(); this.refresh(); }
-    if (press('ok')) {
-      SFX.ok(); this.leaving = true;
-      this.cameras.main.fadeOut(250, 0, 0, 0);
-      this.cameras.main.once('camerafadeoutcomplete', () => this.scene.start('AvatarSelect', { chapter: this.cur }));
-    }
+    const n = this.mod < 0 ? MODULES.length : MODULES[this.mod].items.length;
+    const prev: Action[] = this.mod < 0 ? ['up', 'left'] : ['up'], next: Action[] = this.mod < 0 ? ['down', 'right'] : ['down'];
+    if (prev.some(press)) { this.cur = (this.cur + n - 1) % n; SFX.blip(); this.build(); }
+    if (next.some(press)) { this.cur = (this.cur + 1) % n; SFX.blip(); this.build(); }
+    if (press('back') && this.mod >= 0) { this.cur = this.mod; this.mod = -1; SFX.blip(); return this.build(); }
+    if (!press('ok')) return;
+    if (this.mod < 0) { this.mod = this.cur; this.cur = 0; SFX.ok(); return this.build(); }
+    const chapter = MODULES[this.mod].items[this.cur].chapter;
+    SFX.ok(); this.leaving = true;
+    this.cameras.main.fadeOut(250, 0, 0, 0);
+    this.cameras.main.once('camerafadeoutcomplete', () => this.scene.start('AvatarSelect', { chapter }));
   }
 }

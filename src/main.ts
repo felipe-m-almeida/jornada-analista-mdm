@@ -10,6 +10,10 @@ import { World } from './scenes/World';
 import { BattleScene } from './scenes/BattleScene';
 import { Quiz } from './scenes/Quiz';
 import { End } from './scenes/End';
+import { Investigation } from './scenes/Investigation';
+import { Meeting } from './scenes/Meeting';
+import { Decision } from './scenes/Decision';
+import { Debrief } from './scenes/Debrief';
 
 setupInput();
 newGame();
@@ -22,7 +26,7 @@ const game = new Phaser.Game({
   backgroundColor: '#1a1c2c',
   pixelArt: true,
   scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
-  scene: [Boot, Title, AvatarSelect, World, BattleScene, Quiz, End],
+  scene: [Boot, Title, AvatarSelect, World, BattleScene, Quiz, End, Investigation, Meeting, Decision, Debrief],
 });
 game.events.on('prestep', () => { if (press('mute')) audio.muted = !audio.muted; });
 game.events.on('poststep', clearHits);

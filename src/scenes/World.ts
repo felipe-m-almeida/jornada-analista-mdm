@@ -6,6 +6,8 @@ import { held, hit, press } from '../input';
 import { SFX } from '../sfx';
 import { G, run, beginChapter, type Dir } from '../state';
 import { CHAPTERS } from '../data/chapters';
+import { FASE1 } from '../data/fase1Mapa';
+import { A, newAcademy } from '../governanca';
 import { ENEMIES } from '../data/enemies';
 import type { Ent, Page } from '../data/types';
 import { bindApi } from '../api';
@@ -41,8 +43,10 @@ export class World extends Phaser.Scene {
 
   constructor() { super('World'); }
 
+  /** chapter < 0: fase da MDM Academy */
   init(data: { chapter: number; carry: boolean }) {
-    beginChapter(CHAPTERS[data.chapter], data.chapter, data.carry);
+    if (data.chapter < 0) { newAcademy(); beginChapter(FASE1, data.chapter, false); }
+    else beginChapter(CHAPTERS[data.chapter], data.chapter, data.carry);
   }
 
   create() {
@@ -70,10 +74,10 @@ export class World extends Phaser.Scene {
     this.hud = this.add.graphics().setDepth(1000);
     this.hudQ = txt(this, '', 122, 3).setDepth(1001);
     this.hudR = txt(this, '', 316, 3, C.w, 'right').setDepth(1001);
-    txt(this, 'DADOS', 4, 3, C.l).setDepth(1001);
+    if (!run.ch.academy) txt(this, 'DADOS', 4, 3, C.l).setDepth(1001);
 
     this.dialog = new DialogBox(this);
-    bindApi({ say: (p, d) => this.say(p, d), openDoor: () => this.openDoor() });
+    bindApi({ say: (p, d) => this.say(p, d), openDoor: () => this.openDoor(), go: (k, d) => this.transition(k, d ?? {}) });
 
     // os ouvintes da cena sobrevivem ao reinício (capítulo seguinte): tira ao encerrar
     const onWake = (_s: Phaser.Scenes.Systems, data: WakeData) => this.onWake(data);
@@ -117,8 +121,9 @@ export class World extends Phaser.Scene {
   makeEnt(e: Ent): EntView {
     const shadow = this.add.ellipse(e.x * T + 8, e.y * T + 15, 10, 3, 0x000000, 0.3).setDepth(9);
     let spr: Phaser.GameObjects.Sprite;
-    if (e.enemy) {
-      const d = ENEMIES[e.enemy];
+    const foe = e.enemy ?? e.symptom;
+    if (foe) {
+      const d = ENEMIES[foe];
       spr = this.add.sprite(e.x * T + 8, e.y * T + 14, tex(this, d.spr, d.pal)).setOrigin(0.5, 1);
       // flutua e "respira"
       this.tweens.add({ targets: spr, y: spr.y - 2, duration: 700 + (e.x * 37) % 300, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
@@ -138,8 +143,9 @@ export class World extends Phaser.Scene {
     }
     spr.setDepth(10 + e.y);
     const v: EntView = { e, spr, shadow };
-    if (e.enemy || e.mark) {
-      v.mark = txt(this, '!', e.x * T + 8, e.y * T + (e.enemy ? -14 : -20), e.enemy ? C.r : C.y, 'center').setDepth(900);
+    if (foe || e.mark) {
+      const [ch, col] = e.symptom ? ['?', C.cy] : e.enemy ? ['!', C.r] : ['!', C.y];
+      v.mark = txt(this, ch, e.x * T + 8, e.y * T + (foe ? -14 : -20), col, 'center').setDepth(900);
       this.tweens.add({ targets: v.mark, y: v.mark.y - 2, duration: 380, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
     }
     return v;
@@ -201,7 +207,7 @@ export class World extends Phaser.Scene {
     const [dx, dy] = DIRS[G.p.dir], fx = G.p.x + dx, fy = G.p.y + dy;
     const e = this.entAt(fx, fy);
     if (e) {
-      if (e.enemy) return this.encounter(e);
+      if (e.enemy || e.symptom) return this.encounter(e);
       const v = this.ents.find(o => o.e === e);
       if (v) {
         // o NPC se vira para quem chegou
@@ -212,6 +218,7 @@ export class World extends Phaser.Scene {
       return e.talk!();
     }
     const tile = run.map[fy][fx];
+    if (tile === 'C' && run.ch.academy) return this.say(['Máquina de café. Um café antes de encarar a diretoria.']);
     if (tile === 'C') {
       G.hp = G.shownHp = G.maxHp; G.coffee = 3; SFX.learn();
       this.add.particles(this.player.x + 8, this.player.y + 4, 'px', {
@@ -225,8 +232,14 @@ export class World extends Phaser.Scene {
 
   /** chefe só depois da porta; os outros abrem a batalha com uma transição */
   encounter(e: Ent) {
+    if (e.symptom) return this.transition('Investigation', { ent: e }, e);
     const d = ENEMIES[e.enemy!];
     if (d.boss && !G.flags.door) return this.say(['O chefe nem te nota. Fale com a gerência primeiro.']);
+    this.transition('Battle', { ent: e }, e);
+  }
+
+  /** flash e faixas pretas fechando a tela; o mapa dorme e a outra cena entra */
+  transition(key: string, data: object, e?: Ent) {
     this.busy = true; this.move.moving = false; this.facePlayer();
     SFX.swoosh();
     const cam = this.cameras.main;
@@ -245,7 +258,7 @@ export class World extends Phaser.Scene {
     }, onComplete: () => {
       bars.destroy();
       this.scene.sleep();
-      this.scene.launch('Battle', { ent: e });
+      this.scene.launch(key, data);
     } });
   }
 
@@ -281,7 +294,7 @@ export class World extends Phaser.Scene {
   update() {
     this.frame++;
     this.animG.clear(); drawAnimated(painter(this.animG), run.ch, run.map, this.frame);
-    this.ents.forEach(v => v.mark?.setVisible(v.e.enemy ? true : !!v.e.mark?.()));
+    this.ents.forEach(v => v.mark?.setVisible(v.e.enemy || v.e.symptom ? true : !!v.e.mark?.()));
     this.drawHud();
     if (this.busy) return;
     if (this.dialog.update()) return;
@@ -301,7 +314,7 @@ export class World extends Phaser.Scene {
       if (!held[d] && !hit[d]) continue;   // toque rápido também anda uma casa
       G.p.dir = d;
       const [dx, dy] = DIRS[d], nx = G.p.x + dx, ny = G.p.y + dy, e = this.entAt(nx, ny);
-      if (e && e.enemy && m.cool === 0) { this.facePlayer(); return this.encounter(e); }
+      if (e && (e.enemy || e.symptom) && m.cool === 0) { this.facePlayer(); return this.encounter(e); }
       if (!this.blocked(nx, ny)) {
         m.tx = nx; m.ty = ny; m.moving = true; m.prog = 0; moved = true;
         this.dust.emitParticleAt(this.player.x + 8, this.player.y + 16, 2);
@@ -314,6 +327,13 @@ export class World extends Phaser.Scene {
   }
 
   drawHud() {
+    if (run.ch.academy) {
+      this.hud.clear();
+      painter(this.hud)(0, 0, W, 13, 'rgba(26,28,44,.88)');
+      this.hudQ.setPosition(4, 3).setText(`EVIDÊNCIAS ${A.evidences.length}/4`).setColor(A.evidences.length >= 3 ? C.lg : C.y);
+      this.hudR.setText(`CAPITAL ${A.capital}`).setColor(C.cy);
+      return;
+    }
     this.shownQuality = approach(this.shownQuality, G.quality, 0.5);
     const q = Math.round(this.shownQuality);
     const qc = q < 60 ? C.r : q < 85 ? C.y : C.lg;

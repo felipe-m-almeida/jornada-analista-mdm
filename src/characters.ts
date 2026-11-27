@@ -9,19 +9,31 @@ export type Facing = 'down' | 'up' | 'side';
 const W16 = (s: string) => s.padEnd(16, '.').slice(0, 16);
 const L = (indent: number, s: string) => W16('.'.repeat(indent) + s);
 
+// corpo: ombro com brilho (T), braços separados do tronco por uma dobra (u), mãos, cinto, pernas e sapatos
 const BODY = [
-  L(3, 'otttttttto'),
-  L(2, 'otttttttttto'),
-  L(2, 'outtttttttuo'),
-  L(2, 'outtttttttuo'),
-  L(2, 'osuttttttuso'),
-  L(3, 'ouuuuuuuuo'),
-  L(3, 'oppppppppo'),
-  L(3, 'opppqqpppo'),
-  L(3, 'opppoopppo'),
-  L(3, 'oqppooppqo'),
-  L(3, 'offfoofffo'),
-  L(3, 'oooo..oooo'),
+  '...ottTTTTtto...',
+  '..otttttttttto..',
+  '..otuttttttuto..',
+  '..otutttttuuto..',
+  '..ouuutttuuuuo..',
+  '..osouuuuuuoso..',
+  '...ooppppppoo...',
+  '....oppppqpo....',
+  '....oppooqpo....',
+  '....oqpooqpo....',
+  '...offfoofffo...',
+  '...oooo..oooo...',
+];
+// de lado: um braço só, na frente do tronco
+const BODY_SIDE = [
+  '....ottTTTto....',
+  '...otttttttto...',
+  '...ottuttutto...',
+  '...ottuttutto...',
+  '...ouuuttuuuo...',
+  '...oppossoppo...',
+  '...opppoopppo...',
+  ...BODY.slice(7),
 ];
 const HEAD_DOWN = [
   L(0, ''), L(0, ''),
@@ -33,7 +45,7 @@ const HEAD_DOWN = [
   L(3, 'osesssseso'),
   L(3, 'osbssssbso'),
   L(3, 'osssddssso'),
-  L(4, 'oddddddo'),
+  L(4, 'osssssso'),   // queixo em pele: a sombra fica só no pescoço (senão vira barba)
   L(5, 'oddddo'),
 ];
 const HEAD_UP = HEAD_DOWN.map((r, i) => (i >= 6 && i <= 9 ? L(3, 'osssssssso') : r));
@@ -45,15 +57,15 @@ const HEAD_SIDE = [
   L(4, 'ossssssso'),
   L(4, 'osssssseso'),
   L(4, 'osssssssso'),
-  L(4, 'osssssddo'),
-  L(5, 'odddddo'),
+  L(4, 'ossssssdo'),
+  L(5, 'ossssso'),
   L(5, 'oddddo'),
   L(6, 'oddo'),
 ];
 const BASE: Record<Facing, string[]> = {
   down: [...HEAD_DOWN, ...BODY],
   up: [...HEAD_UP, ...BODY],
-  side: [...HEAD_SIDE, ...BODY.map((r, i) => (i === 4 ? L(2, 'ouuttttttuso') : r))],
+  side: [...HEAD_SIDE, ...BODY_SIDE],
 };
 
 type Overlay = Partial<Record<Facing, Record<number, string>>>;
@@ -96,7 +108,8 @@ export const HAIR: Record<string, Overlay> = {
 
 export const ACC: Record<string, Overlay> = {
   oculos: {
-    down: { 5: L(4, 'gggggggg'), 6: L(4, 'g.g..g.g'), 7: L(4, 'g.g..g.g'), 8: L(4, 'ggg..ggg') },
+    // armação fina em volta de cada olho, com ponte no meio: o rosto continua aparecendo
+    down: { 5: L(5, 'g....g'), 6: L(4, 'g.gggg.g'), 7: L(4, 'g.g..g.g'), 8: L(5, 'g....g') },
     side: { 5: L(9, 'ggg'), 6: L(5, 'ggggg.g'), 7: L(9, 'g.g'), 8: L(9, 'ggg') },
   },
   fone: {
@@ -104,7 +117,7 @@ export const ACC: Record<string, Overlay> = {
     up: { 1: L(4, 'aaaaaaaa'), ...range(5, 8, '..rr........rr..') },
     side: { 1: L(5, 'aaaaaa'), 2: L(6, 'a'), 3: L(6, 'a'), 4: L(6, 'a'), ...range(5, 8, L(5, 'rrr')) },
   },
-  bigode: { down: { 9: L(5, 'mmmmmm') }, side: { 8: L(9, 'mmm') } },
+  bigode: { down: { 9: L(6, 'mmmm'), 10: L(5, 'm....m') }, side: { 8: L(9, 'mm') } },
   gravata: {
     down: { 12: L(5, 'wwxxww'), 13: L(7, 'xx'), 14: L(7, 'xx'), 15: L(7, 'xx'), 16: L(7, 'xx') },
     side: { 12: L(8, 'ww'), 13: L(9, 'x'), 14: L(9, 'x') },
@@ -134,18 +147,19 @@ export interface CharDef { hair: string; acc: string[]; pal: Record<string, stri
 const skin = (s: string, d: string) => ({ s, d, b: '#e8957f' });
 const TAN = skin('#d9a066', '#b07a4a'), LIGHT = skin(SKIN, '#d9a066'), BROWN = skin('#c98b5e', '#8f5b3a');
 const base = { o: C.k, e: C.k, f: '#3a2a3a' };
+/** roupa: t cor, u sombra, p calça, q sombra da calça; T (brilho do ombro) sai da própria cor */
 const cloth = (t: string, u: string, p: string, q: string) => ({ t, u, p, q });
 
 export const CHARS: Record<string, CharDef> = {
   // avatares
   avCadastro: { hair: 'curto+coque', acc: ['oculos', 'cracha', 'prancheta'],
-    pal: { ...base, ...LIGHT, ...cloth(C.g, C.t, C.db, '#1f2a58'), h: '#7a4a2a', j: '#a0693d', g: '#29366f',
+    pal: { ...base, ...LIGHT, ...cloth(C.g, C.t, C.db, '#1f2a58'), h: '#7a4a2a', j: '#a0693d', g: C.r,
            x: C.r, n: C.y, w: C.w, c: '#8a5a2b', i: C.l } },
   avTi: { hair: 'espetado', acc: ['fone', 'caneca'],
     pal: { ...base, ...TAN, ...cloth(C.dg, '#262b44', C.b, '#2c4596'), h: '#2b2233', j: '#4a3b5c',
            a: C.gr, r: C.r, m: C.w, v: C.l } },
   avDiretor: { hair: 'careca', acc: ['bigode', 'gravata', 'maleta'],
-    pal: { ...base, ...LIGHT, ...cloth('#2a3050', '#1c2038', '#2a3050', '#1c2038'), j: '#fde2c8', g: C.l, m: C.gr,
+    pal: { ...base, ...LIGHT, ...cloth('#2a3050', '#1c2038', '#2a3050', '#1c2038'), j: '#fde2c8', g: C.l, m: '#8a8a9a',
            w: C.w, x: C.r, c: '#8a5a2b', i: '#5f3c1c' } },
   // NPCs
   jorge:  { hair: 'curto', acc: ['bigode'], pal: { ...base, ...TAN, ...cloth(C.t, '#1b5a60', C.dg, '#262b44'), h: C.l, j: C.w, m: C.l } },
@@ -153,7 +167,8 @@ export const CHARS: Record<string, CharDef> = {
   carlos: { hair: 'capacete', acc: ['colete'], pal: { ...base, ...BROWN, ...cloth(C.gr, '#465670', C.db, '#1f2a58'), h: C.k, j: C.w, y: C.y, c: C.o } },
   helena: { hair: 'longo', acc: [], pal: { ...base, ...LIGHT, ...cloth(C.l, '#6f8aa0', C.dg, '#262b44'), h: '#3a2a3a', j: '#5c4560' } },
   rosa:   { hair: 'curto', acc: ['colete'], pal: { ...base, ...BROWN, ...cloth(C.g, '#257a4a', C.db, '#1f2a58'), h: C.k, j: C.dg, y: C.y, c: C.o } },
-  marta:  { hair: 'longo', acc: ['oculos'], pal: { ...base, ...LIGHT, ...cloth(C.pu, '#3f1a3f', C.db, '#1f2a58'), h: '#2b2233', j: '#4a3b5c', g: C.k } },
+  marta:  { hair: 'longo', acc: ['oculos'], pal: { ...base, ...LIGHT, ...cloth(C.pu, '#3f1a3f', C.db, '#1f2a58'), h: '#2b2233', j: '#4a3b5c', g: '#c8c8e0' } },
+  cfo:    { hair: 'longo', acc: ['oculos'], pal: { ...base, ...LIGHT, ...cloth('#7a2448', '#4a1530', C.k, '#0e0f18'), h: '#b0602e', j: '#e0a060', g: C.y } },
   bruno:  { hair: 'curto', acc: ['fone'], pal: { ...base, ...LIGHT, ...cloth(C.dg, '#262b44', C.k, '#0e0f18'), h: C.o, j: C.y, a: C.gr, r: C.lb } },
 };
 

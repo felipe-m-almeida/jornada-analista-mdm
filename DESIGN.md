@@ -18,7 +18,7 @@ dados) ficam fora do Phaser e têm testes; as cenas cuidam do desenho e das anim
 Explorar a fábrica → conversar (NPCs ensinam habilidades) → batalha por turnos → pergunta →
 lição + "Qualidade dos dados" sobe 15 pontos → próximo problema.
 
-## Capítulo 1 — A Fábrica Despadronizada (jogável)
+## Análise · Fase 1 — A Fábrica Despadronizada (jogável)
 
 | Inimigo | Problema real | Habilidade que resolve | Lição |
 |---|---|---|---|
@@ -34,7 +34,7 @@ lição + "Qualidade dos dados" sobe 15 pontos → próximo problema.
 | Ana (Compras) | Compras | ensina Workflow |
 | Carlos (Operador) | Chão de Fábrica | apresenta o problema de unidade de medida (gancho do cap. 2) |
 
-## Capítulo 2 — A Ponte com o ERP (jogável)
+## Análise · Fase 2 — A Ponte com o ERP (jogável)
 
 Três semanas depois. O cadastro está bom, mas precisa chegar certo nos outros sistemas.
 O mapa tem outra planta: Sala dos Servidores (chefe, canto superior esquerdo), Monitoramento e
@@ -63,12 +63,33 @@ Mecânicas novas:
 | Bruno (TI) | Monitoramento | ensina Reprocessar, com a regra "primeiro o log" |
 | Helena | Central, ao lado da porta dos servidores | libera Centralizar e a Sala dos Servidores depois de 4 vitórias |
 
-### Dificuldade do capítulo 2
+### Dificuldade da fase 2
 
 - 5 inimigos em vez de 4, com mais vida (36–38; chefe 64) e ataques mais fortes (5–8).
 - Subir de nível recupera só 10 de energia (no capítulo 1 enche tudo): o desgaste entre lutas conta.
 - Medido em 60 partidas simuladas, sem voltar à copa: jogando sem erro, nunca perde e gasta cerca
   de 2 cafés; com 1 habilidade errada por luta, perde uma vez em ~1 de cada 4 partidas; com 2, quase sempre.
+
+## MDM Academy · Fase 1 — O caso de negócio (fatia jogável)
+
+Primeira fase do formato proposto com a MDM Academy: o jogador **não corrige cadastro**, desenha a
+governança. Entra pelo módulo "Governança de cadastro", na tela inicial, na mesma fábrica do capítulo 1, com a sala trancada
+virando a Sala da Diretoria e uma sala nova, Fiscal (embaixo à direita), com o Campo Fantasma e a Marta: cada sala tem no máximo um sintoma. Regras em `src/governanca.ts` (sem Phaser, com testes); conteúdo em
+`src/data/fase1.ts` (falas, evidências, objeções, domínios, debriefing) e `src/data/fase1Mapa.ts`.
+
+Ciclo: **investigar → ouvir as áreas → reunião → decisão → debriefing.**
+
+| Etapa | O que acontece | Regra |
+|---|---|---|
+| Investigar (4 sintomas, "?" no mapa) | o sintoma aparece, o jogador escolhe a causa raiz | acertou: evidência **forte** (com número); errou: **fraca** |
+| Ouvir as áreas | Jorge, Ana, Marta, Carlos e Helena dão a dica do que a diretoria quer ouvir | +5 de confiança da área; a dica aparece na reunião |
+| Reunião (Rita, CFO, e Helena) | 4 objeções, cada uma pede um tipo: financeiro, operacional ou risco | tipo certo: +25 forte / +15 fraca; tipo errado: +5/0 e −5 de capital; promessa: +10 e fica registrada; cada evidência usa uma vez |
+| Resultado | ≥75 programa aprovado (orçamento 100%, capital +20); 50–74 piloto (60%); <50 piloto mínimo (30%, capital −10) | |
+| Decisão | primeiro domínio: Cliente, Material ou Fornecedor | cada um ganha algo e custa algo; nenhuma opção domina as outras (teste) |
+| Debriefing | o que fez, recursos, consequências para as próximas fases, conceito | |
+
+Recursos: orçamento, capital político (começa em 50) e confiança por área (Compras, Operação,
+Fiscal, Comercial, começam em 50). A Helena abre a diretoria com 3 evidências.
 
 ## Avatares
 
@@ -84,7 +105,7 @@ joga se reconhecer pela área:
 O avatar é só visual: não muda habilidades nem números. A escolha fica salva no navegador
 e aparece marcada na próxima partida.
 
-No título dá para escolher o capítulo. Quem começa direto pelo capítulo 2 entra no nível 5, com as
+A tela inicial tem dois módulos: **Análise de cadastro** (os capítulos do RPG, corrigindo dados na prática) e **Governança de cadastro** (as fases da MDM Academy). Cada botão abre a lista das fases daquele módulo; X volta. Os dois módulos chamam as etapas de **fase** (a numeração recomeça em cada módulo). Quem começa direto pelo capítulo 2 entra no nível 5, com as
 habilidades do capítulo 1. Quem vem do capítulo 1 mantém nível, habilidades e caderno.
 
 ## Números
@@ -101,7 +122,7 @@ na mesma letra.
 
 ## Visual
 
-- **Personagens 16×24**, montados por partes em `src/characters.ts`: corpo base com luz e sombra,
+- **Personagens 16×24**, montados por partes em `src/characters.ts`: contorno colorido (a cor vizinha escurecida, em vez de preto), braços separados do tronco, pescoço, cabelo com sombra automática na borda e brilho no ombro; corpo base com luz e sombra,
   cabelo (curto, longo, espetado, careca, coque, capacete) e acessórios (óculos, fone, bigode,
   gravata, crachá, prancheta, caneca, maleta, colete). Frente, costas e lado, com passo e piscada.
 - **Mapa em visão 3/4:** parede com topo e frente de tijolo, rodapé, e na frente da parede janelas,

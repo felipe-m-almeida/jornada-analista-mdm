@@ -4,6 +4,7 @@ export interface Ent {
   x: number; y: number;
   pal?: string;            // NPC
   enemy?: string;          // chave em ENEMIES
+  symptom?: string;        // chave em SYMPTOMS (fase da Academy: investigar, não lutar)
   mark?: () => boolean;    // "!" amarelo sobre o NPC
   talk?: () => void;
   gone?: boolean;
@@ -25,4 +26,5 @@ export interface Chapter {
   flavor: Record<string, string>;
   end: [string, string] | string[];
   ents: Ent[];
+  academy?: boolean;       // fase da MDM Academy: HUD de evidências e capital, sem batalha
 }

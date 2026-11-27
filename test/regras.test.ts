@@ -46,7 +46,9 @@ describe('dados', () => {
       const rows = charRows(id, f, fr);
       expect(rows.length, `${id} ${f} ${fr}`).toBe(24);
       for (const r of rows) expect(r.length, `${id} ${f} ${fr}`).toBe(16);
-      for (const ch of rows.join('').replace(/\./g, '')) expect(CHARS[id].pal[ch], `${id} ${f} '${ch}'`).toBeDefined();
+      // T (brilho do ombro) sai da cor da roupa (t)
+      for (const ch of rows.join('').replace(/[.T]/g, '')) expect(CHARS[id].pal[ch], `${id} ${f} '${ch}'`).toBeDefined();
+      expect(CHARS[id].pal.t, id).toBeDefined();
     }
   });
   it('todo NPC e avatar tem personagem', () => {

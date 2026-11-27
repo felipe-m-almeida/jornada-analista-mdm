@@ -56,10 +56,38 @@ function paintRows(rows: string[], colors: Record<string, string>, shade = false
 }
 
 // ---------- personagens 16x24 (characters.ts)
+const SKINISH = 'sdbe';
+/** pinta o personagem com acabamento:
+ *  - contorno colorido: cada pixel de contorno é a cor vizinha bem escurecida (fica menos "carimbado" que o preto)
+ *  - cabelo ganha sombra na borda de baixo; roupa ganha brilho no ombro */
+function paintChar(rows: string[], pal: Record<string, string>) {
+  const c = document.createElement('canvas');
+  c.width = 16; c.height = rows.length;
+  const x = c.getContext('2d')!;
+  const at = (i: number, j: number) => rows[j]?.[i] ?? '.';
+  const base = (ch: string) => (ch !== '.' && ch !== 'o' ? (ch === 'T' ? pal.t : pal[ch]) : undefined);
+  rows.forEach((row, j) => [...row].forEach((ch, i) => {
+    let col = ch === 'T' ? (pal.t && mix(pal.t, 0.3)) : pal[ch]; if (!col) return;
+    if (ch === 'o') {
+      // vizinho de dentro: prefere roupa/cabelo ao de pele, para o rosto não ficar com borda vermelha
+      const around = [at(i, j + 1), at(i, j - 1), at(i + 1, j), at(i - 1, j)].filter(n => base(n));
+      const pick = around.find(n => !SKINISH.includes(n)) ?? around[0];
+      col = pick ? mix(base(pick)!, pick === 's' || pick === 'd' ? -0.62 : -0.68) : pal.o;
+    } else if (ch === 'h') {
+      const below = at(i, j + 1);
+      if (SKINISH.includes(below) || below === '.') col = mix(col, -0.28);
+    } else if (ch === 't') {
+      if (at(i, j - 1) === 'o' || at(i, j - 1) === '.') col = mix(col, 0.2);
+    }
+    x.fillStyle = col; x.fillRect(i, j, 1, 1);
+  }));
+  return c;
+}
+
 /** frame: 0 parado, 1 passo esquerdo, 2 passo direito, 3 piscando */
 export function charTex(scene: Phaser.Scene, id: string, facing: Facing, frame: 0 | 1 | 2 | 3 = 0) {
   const key = `char:${id}:${facing}:${frame}`;
-  if (!scene.textures.exists(key)) scene.textures.addCanvas(key, paintRows(charRows(id, facing, frame), CHARS[id].pal));
+  if (!scene.textures.exists(key)) scene.textures.addCanvas(key, paintChar(charRows(id, facing, frame), CHARS[id].pal));
   return key;
 }
 export function charWalk(scene: Phaser.Scene, id: string, facing: Facing) {

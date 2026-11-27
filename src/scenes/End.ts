@@ -18,9 +18,9 @@ export class End extends Phaser.Scene {
     this.add.rectangle(160, 120, 320, 240, 0x14162a, 0.6).setDepth(1);
     const ch = run.ch, chi = run.chi, next = CHAPTERS[chi + 1];
     const total = ch.ents.filter(e => e.enemy).length;
-    const lines: [string, string][] = [[`FIM DO CAPÍTULO ${chi + 1}`, C.y], ['', ''], [ch.end[0], C.w], [ch.end[1], C.w], ['', ''],
+    const lines: [string, string][] = [[`FIM DA FASE ${chi + 1}`, C.y], ['', ''], [ch.end[0], C.w], [ch.end[1], C.w], ['', ''],
       [`Qualidade dos dados: ${G.quality}%`, C.lg], [`Acertos no quiz: ${G.quizOk}/${total}`, C.lg], [`Ações em batalha: ${G.turns}`, C.lg], ['', ''],
-      next ? [`A seguir: ${next.title}`, C.l] : ['Capítulo 3: governança contínua', C.l], next ? ['', ''] : ['(em construção)', C.l]];
+      next ? [`A seguir: ${next.title}`, C.l] : ['Fase 3: governança contínua', C.l], next ? ['', ''] : ['(em construção)', C.l]];
     lines.forEach(([s, c], i) => {
       if (!s) return;
       const t = txt(this, s, 160, 30 + i * 14, c, 'center').setDepth(3).setAlpha(0).setScale(i === 0 ? 2 : 1);

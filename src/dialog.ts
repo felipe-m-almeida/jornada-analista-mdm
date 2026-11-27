@@ -9,7 +9,7 @@ import type { Page } from './data/types';
 // quem fala -> paleta do retrato (pelo começo do nome)
 const PORTRAIT: [string, string][] = [
   ['Helena', 'helena'], ['Seu Jorge', 'jorge'], ['Ana', 'ana'], ['Carlos', 'carlos'],
-  ['Dona Rosa', 'rosa'], ['Marta', 'marta'], ['Bruno', 'bruno'],
+  ['Dona Rosa', 'rosa'], ['Marta', 'marta'], ['Bruno', 'bruno'], ['Rita', 'cfo'],
 ];
 const portraitOf = (who?: string) => who ? PORTRAIT.find(([n]) => who.startsWith(n))?.[1] : undefined;
 

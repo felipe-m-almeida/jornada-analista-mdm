@@ -79,3 +79,30 @@ export function tap(code: string, frames = 6) {
 export const sceneOf = <T = Phaser.Scene>(k: string) => game().scene.getScene(k) as T;
 /** como crop(), mas renderiza um quadro para o snapshot sair */
 export function shot(x0 = 0, y0 = 0, w = 320, h = 240) { crop(x0, y0, w, h); step(1); }
+
+// ---------- MDM Academy: joga a fase 1 até a reunião (rights[i] = acertar a causa do sintoma i)
+type AnyScene = Phaser.Scene & Record<string, any>;   // eslint-disable-line @typescript-eslint/no-explicit-any
+export function academyToMeeting(rights = [true, true, true, false]) {
+  const g = game();
+  for (let i = 0; i < 200 && !g.scene.getScene('Title').sys.isActive(); i++) step(5);
+  g.scene.getScene('Title').scene.start('World', { chapter: -1, carry: false });
+  step(30);
+  const w = sceneOf<AnyScene>('World');
+  const skip = () => { for (let n = 0; w.dialog.active && n < 80; n++) tap('Enter', 4); };
+  skip(); step(20);
+  const pos: string[] = [];
+  ['gemeos', 'planilha', 'campo', 'desc'].forEach((id, k) => {
+    w.encounter(w.ents.find((v: AnyScene) => v.e.symptom === id).e); step(80);
+    const s = sceneOf<AnyScene>('Investigation');
+    tap('Enter', 40);
+    const p = s.order.indexOf(s.s.right); pos.push('ABC'[p]);
+    for (let i = 0; i < (rights[k] ? p : (p + 1) % 3); i++) tap('ArrowDown', 4);
+    tap('Enter', 60); tap('Enter', 60); skip(); step(10);
+  });
+  const talk = (pal: string) => { w.ents.find((v: AnyScene) => v.e.pal === pal).e.talk(); step(5); skip(); };
+  ['helena', 'ana', 'marta', 'jorge', 'helena'].forEach(talk);
+  step(30);
+  w.ents.find((v: AnyScene) => v.e.pal === 'cfo').e.talk(); step(5); skip(); step(90);
+  step(80);
+  return pos;
+}
