@@ -170,6 +170,7 @@ export const CHARS: Record<string, CharDef> = {
   marta:  { hair: 'longo', acc: ['oculos'], pal: { ...base, ...LIGHT, ...cloth(C.pu, '#3f1a3f', C.db, '#1f2a58'), h: '#2b2233', j: '#4a3b5c', g: '#c8c8e0' } },
   cfo:    { hair: 'longo', acc: ['oculos'], pal: { ...base, ...LIGHT, ...cloth('#7a2448', '#4a1530', C.k, '#0e0f18'), h: '#b0602e', j: '#e0a060', g: C.y } },
   sergio: { hair: 'curto', acc: ['oculos', 'gravata'], pal: { ...base, ...BROWN, ...cloth(C.w, '#c0c8d8', C.dg, '#262b44'), h: '#3a3a4a', j: '#6a6a7a', g: C.k, w: C.w, x: C.b } },
+  igor:   { hair: 'espetado', acc: ['oculos'], pal: { ...base, ...LIGHT, ...cloth(C.w, '#c0c8d8', '#5a4a3a', '#3a2e24'), h: '#8a5a2b', j: '#b07a4a', g: C.k } },
   otavio: { hair: 'curto', acc: ['oculos', 'cracha'], pal: { ...base, ...TAN, ...cloth('#3a5f8a', '#24405e', C.dg, '#262b44'), h: '#2b2233', j: '#4a3b5c', g: C.k, n: C.y, w: C.w, x: C.r } },
   paula:  { hair: 'curto+coque', acc: ['prancheta'], pal: { ...base, ...BROWN, ...cloth(C.o, '#b0522c', C.db, '#1f2a58'), h: '#1c1420', j: '#3a2a3a', c: '#8a5a2b', i: C.l, w: C.w } },
   bruno:  { hair: 'curto', acc: ['fone'], pal: { ...base, ...LIGHT, ...cloth(C.dg, '#262b44', C.k, '#0e0f18'), h: C.o, j: C.y, a: C.gr, r: C.lb } },

@@ -1,8 +1,9 @@
 // Investigações das fases da Academy: o que se vê → uma pergunta com 3 alternativas → um resultado que
 // vale para a reunião. Fase 1: sintoma e causa raiz. Fase 2: grupo de campos e quem responde por ele.
-import { A, collect, answerOrder, ownerOrder, mapField, ARG_NAME, AREA_NAME } from './governanca';
+import { A, collect, answerOrder, ownerOrder, mapField, sampleOrder, collectSample, ARG_NAME, AREA_NAME } from './governanca';
 import { SYMPTOMS } from './data/fase1';
 import { FIELDS } from './data/fase2';
+import { SAMPLES, KIND_NAME } from './data/fase3';
 import { ENEMIES } from './data/enemies';
 import { NEED_EVIDENCE } from './data/fase1Mapa';
 import type { Ent } from './data/types';
@@ -24,6 +25,7 @@ export interface Inquiry {
 }
 
 export const NEED_FIELDS = 3;
+export const NEED_SAMPLES = 3;
 
 export function inquiryFor(e: Ent): Inquiry {
   if (e.symptom) {
@@ -43,6 +45,28 @@ export function inquiryFor(e: Ent): Inquiry {
       progress() {
         const n = A.evidences.length;
         return n >= NEED_EVIDENCE ? `Evidências: ${n}/4. Já dá para pedir a reunião à Helena.` : `Evidências: ${n}/4. Lição guardada no caderno (tecla C).`;
+      },
+    };
+  }
+  if (e.sample) {
+    const sm = SAMPLES[e.sample], order = sampleOrder(sm);
+    return {
+      title: 'AMOSTRA', name: sm.name, spr: 'pasta', pal: 'pasta', intro: sm.intro, question: sm.question,
+      options: order.map(i => sm.options[i]), lesson: sm.lesson,
+      answer(i) {
+        const right = collectSample(sm, order[i]);
+        return {
+          right, header: right ? 'REGRA ENCONTRADA!' : 'Isso alivia o sintoma, mas não muda a regra.', headerTone: right ? 'good' : 'bad',
+          note: right ? undefined : `O que resolve: ${sm.options[sm.right]}.`,
+          card: right
+            ? { head: `TIPO: ${KIND_NAME[sm.kind]}`, headTone: 'good', title: sm.name, text: sm.finding, textTone: 'info' }
+            : { head: 'AMOSTRA FRACA', headTone: 'bad', title: sm.name,
+                text: 'Na oficina da política, o argumento sobre isso vale metade.', textTone: 'dim' },
+        };
+      },
+      progress() {
+        const n = Object.keys(A.samples).length;
+        return n >= NEED_SAMPLES ? `Amostras: ${n}/4. A Helena já pode chamar a oficina.` : `Amostras: ${n}/4. Lição guardada no caderno (tecla C).`;
       },
     };
   }

@@ -52,7 +52,7 @@ export class Decision extends Phaser.Scene {
       ...(Object.keys(A.confianca) as Area[]).map(k => [AREA_NAME[k], A.confianca[k], d.confianca?.[k] ?? 0] as [string, number, number]),
     ];
     rows.forEach(([k, v, dv], i) => {
-      const y = 116 + i * 16;
+      const y = 116 + i * 14;   // 8 linhas (2 recursos + 6 áreas) cabem na caixa
       this.resT.push(txt(this, k, 10, y, C.w));
       if (dv) this.resT.push(txt(this, fmt(dv), 102, y + 8, dv > 0 ? C.lg : C.o, 'right'));   // na linha da barra
       bar(r, 10, y + 9, 56, Math.max(0, Math.min(100, v + dv)) / 100, dv > 0 ? C.lg : dv < 0 ? C.o : C.lb);

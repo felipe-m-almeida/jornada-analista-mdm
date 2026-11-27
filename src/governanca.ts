@@ -2,13 +2,14 @@
 // O jogador não corrige cadastro: investiga sintomas, ouve as áreas, convence a diretoria e decide.
 import type { Symptom, Objection, DomainOption } from './data/fase1';
 import type { FieldGroup, MedRound } from './data/fase2';
+import type { Sample, RuleRound } from './data/fase3';
 import { shuffle } from './state';
 
 export type ArgType = 'financeiro' | 'operacional' | 'risco';
-export type Area = 'compras' | 'operacao' | 'fiscal' | 'comercial' | 'financeiro';
+export type Area = 'compras' | 'operacao' | 'fiscal' | 'comercial' | 'financeiro' | 'engenharia';
 
 export const ARG_NAME: Record<ArgType, string> = { financeiro: 'FINANCEIRO', operacional: 'OPERACIONAL', risco: 'RISCO' };
-export const AREA_NAME: Record<Area, string> = { compras: 'Compras', operacao: 'Operação', fiscal: 'Fiscal', comercial: 'Comercial', financeiro: 'Financeiro' };
+export const AREA_NAME: Record<Area, string> = { compras: 'Compras', operacao: 'Operação', fiscal: 'Fiscal', comercial: 'Comercial', financeiro: 'Financeiro', engenharia: 'Engenharia' };
 
 export interface Evidence { id: string; type: ArgType; strong: boolean; title: string; text: string }
 
@@ -29,6 +30,11 @@ export interface AcademyState {
   model?: string;                         // modelo de posse escolhido
   sponsor?: string;
   cobrada: boolean;                       // a promessa da fase 1 já foi cobrada
+  // fase 3
+  samples: Record<string, boolean>;       // amostra coletada -> acertou o tipo de regra
+  regras: string[];                       // regras que entraram na política, na ordem da oficina
+  oficina?: Outcome;                      // resultado da oficina Engenharia x Compras
+  rigor?: string;                         // rigidez da política
 }
 
 export const A = {} as AcademyState;
@@ -37,9 +43,10 @@ const clamp = (v: number) => Math.max(0, Math.min(100, v));
 export function newAcademy() {
   Object.assign(A, {
     evidences: [], heard: [], capital: 50, orcamento: 0, promessa: false,
-    confianca: { compras: 50, operacao: 50, fiscal: 50, comercial: 50, financeiro: 50 },
+    confianca: { compras: 50, operacao: 50, fiscal: 50, comercial: 50, financeiro: 50, engenharia: 50 },
     outcome: undefined, domain: undefined, slots: {}, deck: [],
     owners: {}, acordo: undefined, model: undefined, sponsor: undefined, cobrada: false,
+    samples: {}, regras: [], oficina: undefined, rigor: undefined,
   });
 }
 
@@ -243,7 +250,91 @@ export function mediationOutcome(score: number): Outcome {
 }
 
 /** escolha registrada da fase 2 (modelo de posse ou sponsor) */
-export function choose(kind: 'model' | 'sponsor', id: string, effects: Effects) {
+export function choose(kind: 'model' | 'sponsor' | 'rigor', id: string, effects: Effects) {
   A[kind] = id;
   applyEffects(effects);
+}
+
+// ---------------------------------------------------------------- fase 3: políticas e padrões
+/** ordem das alternativas de uma amostra, com a certa na posição sorteada */
+export function sampleOrder(sm: Sample): number[] {
+  const wrong = shuffle(sm.options.map((_, i) => i).filter(i => i !== sm.right));
+  wrong.splice(answerSlot(sm.id), 0, sm.right);
+  return wrong;
+}
+/** o jogador responde a amostra: acertar o tipo de regra sustenta o argumento na oficina */
+export function collectSample(sm: Sample, chosen: number) {
+  const right = chosen === sm.right;
+  A.samples[sm.id] = right;
+  return right;
+}
+export const sampled = (id: string) => !!A.samples[id];
+
+/** começa a fase 3: sem as fases anteriores, assume o que a fase 2 costuma deixar; com elas, as escolhas voltam */
+export function startFase3(carry: boolean): { who: string; text: string }[] {
+  const out: { who: string; text: string }[] = [];
+  if (!carry) {
+    newAcademy();
+    Object.assign(A, { capital: 55, orcamento: 45, outcome: outcomeOf(THRESHOLD.piloto), model: 'grupos', sponsor: 'helena',
+                       acordo: mediationOutcome(MED_THRESHOLD.total) });
+    out.push({ who: '', text: 'Começando direto pela fase 3: há um piloto aprovado, posse por grupo de campos e a Helena como sponsor.' });
+  }
+  A.heard = [];
+  if (A.domain === 'material')
+    out.push({ who: 'Igor (Engenharia)', text: 'Vocês começaram por material, então a briga da descrição chegou cedo. Pelo menos estou na mesa desde o início.' });
+  if (A.sponsor === 'cfo')
+    out.push({ who: 'Rita (CFO)', text: 'Política escrita eu aprovo rápido na diretoria. Tragam uma que as duas áreas assinem.' });
+  if (A.acordo?.id === 'minimo')
+    out.push({ who: 'Ana (Compras)', text: 'Depois daquele impasse do fornecedor, eu chego desconfiada em qualquer reunião de regra.' });
+  if (A.orcamento < 15)
+    out.push({ who: 'Helena (Gerente)', text: 'O orçamento está curto. Classificar itens por criticidade custa, talvez não dê.' });
+  return out;
+}
+
+export interface RulePlay { eng: number; com: number; delta: number; full: boolean }
+/** oficina da política: cada rodada escreve uma regra. O placar é o lado MENOS satisfeito:
+ *  agradar só uma área não sobe o equilíbrio. A regra que dosa pelo risco convence as duas,
+ *  e só por inteiro se o jogador coletou a amostra que a sustenta */
+export class Workshop {
+  eng: number;
+  com: number;
+  round = 0;
+  picks: string[] = [];
+  constructor(public rounds: RuleRound[]) {
+    this.eng = 40 + (A.domain === 'material' ? 10 : 0) + (A.sponsor === 'cfo' ? 5 : 0);
+    this.com = 40 + (A.acordo?.id === 'minimo' ? -10 : 0) + (A.sponsor === 'cfo' ? 5 : 0);
+  }
+  get score() { return Math.min(this.eng, this.com); }
+  get done() { return this.round >= this.rounds.length; }
+  get current() { return this.rounds[this.round]; }
+  hintKnown(r = this.current) { return A.heard.includes(r.hintFrom); }
+  play(id: string): RulePlay {
+    if (this.done) throw new Error('oficina encerrada');
+    const opt = this.current.options.find(o => o.id === id);
+    if (!opt) throw new Error('opção inexistente: ' + id);
+    const full = !opt.needs || sampled(opt.needs);
+    const k = (v: number) => (full || v < 0 ? v : Math.round(v / 2));
+    const before = this.score, eng = k(opt.eng), com = k(opt.com);
+    this.eng = clamp(this.eng + eng); this.com = clamp(this.com + com);
+    applyEffects({ confianca: { engenharia: Math.round(eng / 2), compras: Math.round(com / 2) } });
+    this.picks.push(id);
+    A.regras.push(opt.rule);
+    this.round++;
+    return { eng, com, delta: this.score - before, full };
+  }
+  close(): Outcome {
+    const o = workshopOutcome(this.score);
+    A.oficina = o;
+    applyEffects({ capital: o.capital });
+    return o;
+  }
+}
+export const WS_THRESHOLD = { total: 70, piloto: 50 };
+export function workshopOutcome(score: number): Outcome {
+  if (score >= WS_THRESHOLD.total) return { id: 'total', title: 'Política assinada', orcamento: 0, capital: 10,
+    text: 'Igor e Ana assinam a política de material. Cada um cedeu num ponto e ganhou noutro.' };
+  if (score >= WS_THRESHOLD.piloto) return { id: 'piloto', title: 'Política com ressalvas', orcamento: 0, capital: 0,
+    text: 'A política sai, mas uma das áreas assina contrariada. Vai pedir exceção na primeira chance.' };
+  return { id: 'minimo', title: 'Política no papel', orcamento: 0, capital: -10,
+    text: 'A política foi escrita, mas ninguém se comprometeu com ela. Na prática, cada um segue fazendo do seu jeito.' };
 }

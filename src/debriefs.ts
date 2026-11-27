@@ -1,8 +1,9 @@
 // Debriefing de cada fase da Academy: o que o jogador fez, recursos, consequências, conceito e o que vem.
 import { C } from './palette';
-import { A, AREA_NAME, ARG_NAME, mapped, type Area } from './governanca';
+import { A, AREA_NAME, ARG_NAME, mapped, sampled, type Area } from './governanca';
 import { DEBRIEF, DOMAINS, PROMISE, SYMPTOMS } from './data/fase1';
 import { DEBRIEF2, FIELDS, MODELS, SPONSORS } from './data/fase2';
+import { DEBRIEF3, RIGOR, SAMPLES, WORKSHOP } from './data/fase3';
 
 export type Line = { text: string; color?: string; bar?: number; cells?: string[] };   // cells: linha de tabela
 export interface DPage { title: string; lines: Line[] }
@@ -46,7 +47,7 @@ function fase1(): DebriefSpec {
 
 const PARTY: Record<string, string> = { ...AREA_NAME, recebimento: 'Recebimento', steward: 'Steward' };
 /** siglas da tabela RACI (a página tem 36 colunas de texto) */
-export const SIGLA: Record<string, string> = { Compras: 'COM', Fiscal: 'FIS', Financeiro: 'FIN', Recebimento: 'REC', Steward: 'STW', 'Operação': 'OPE', Comercial: 'CML' };
+export const SIGLA: Record<string, string> = { Compras: 'COM', Fiscal: 'FIS', Financeiro: 'FIN', Recebimento: 'REC', Steward: 'STW', 'Operação': 'OPE', Comercial: 'CML', Engenharia: 'ENG' };
 const SHORT: Record<string, string> = { gerais: 'Gerais', fiscais: 'Fiscais', bancarios: 'Bancários', comerciais: 'Comerciais' };
 
 /** matriz RACI do fornecedor que sai do modelo escolhido (e, na posse por grupo, do que o jogador mapeou) */
@@ -99,10 +100,50 @@ function fase2(): DebriefSpec {
       resources(),
       { title: 'O QUE ISSO MUDA DEPOIS', lines: conseq },
       { title: 'CONCEITO DA FASE', lines: DEBRIEF2.concept.slice(0, 2).map(text => ({ text })) },
-      { title: 'E AGORA', lines: [{ text: DEBRIEF2.concept[2] }, { text: DEBRIEF2.next, color: C.cy }, { text: '(em construção)', color: C.l }] },
+      { title: 'E AGORA', lines: [{ text: DEBRIEF2.concept[2] }, { text: DEBRIEF2.next, color: C.cy }] },
+    ],
+    nextLabel: 'ENTER: ir para a fase 3', next: { scene: 'World', data: { chapter: -3, carry: true } },
+  };
+}
+
+function fase3(): DebriefSpec {
+  const rigor = RIGOR.find(r => r.id === A.rigor);
+  const rules = WORKSHOP.map((r, i) => {
+    const o = r.options.find(x => x.rule === A.regras[i]);
+    return { topic: r.topic, text: A.regras[i] ?? '-', good: !!o?.needs };
+  });
+  const conseq: Line[] = [];
+  if (rigor) conseq.push({ text: `Política ${rigor.name.toLowerCase()}: ${rigor.later}`, color: C.cy });
+  if (A.oficina?.id === 'minimo') conseq.push({ text: 'Política no papel: sem compromisso das áreas, a regra vira exceção na primeira pressa.', color: C.o });
+  const weak = rules.filter(r => !r.good);
+  if (weak.length) conseq.push({ text: `Regra que pende para um lado em ${weak.map(r => r.topic.toLowerCase()).join(', ')}: a área que perdeu vai pedir exceção.`, color: C.o });
+  const missed = Object.values(SAMPLES).filter(sm => !sampled(sm.id));
+  if (missed.length) conseq.push({ text: `Amostra sem a regra certa: ${missed.map(sm => sm.name).join(', ')}.`, color: C.l });
+  return {
+    title: 'DEBRIEFING - FASE 3',
+    pages: [
+      { title: 'O QUE VOCÊ FEZ', lines: [
+        { text: `Amostras com a regra certa: ${missed.length ? 4 - missed.length : 4}/4`, color: C.y },
+        ...Object.values(SAMPLES).map(sm => {
+          const got = A.samples[sm.id];
+          return { text: `${got ? '+' : '-'} ${sm.name}: ${got === undefined ? 'não coletada' : got ? 'regra certa' : 'regra errada'}`, color: got ? C.lg : C.l };
+        }),
+        { text: `Pessoas ouvidas: ${heardCount()}`, color: C.y },
+        { text: `Oficina: ${A.oficina?.title ?? '-'}`, color: C.y },
+        { text: `Rigor: ${rigor?.name ?? '-'}`, color: C.y },
+      ] },
+      { title: 'A POLÍTICA DE MATERIAL', lines: [
+        ...rules.map(r => ({ text: `${r.good ? '+' : '-'} ${r.text}`, color: r.good ? C.lg : C.o })),
+        { text: `Rigor geral: ${rigor?.name ?? '-'}`, color: C.y },
+        { text: 'Legenda: + dosada pelo risco · - pende para uma área', color: C.l },
+      ] },
+      resources(),
+      { title: 'O QUE ISSO MUDA DEPOIS', lines: conseq },
+      { title: 'CONCEITO DA FASE', lines: DEBRIEF3.concept.slice(0, 2).map(text => ({ text })) },
+      { title: 'E AGORA', lines: [{ text: DEBRIEF3.concept[2] }, { text: DEBRIEF3.next, color: C.cy }, { text: '(em construção)', color: C.l }] },
     ],
     nextLabel: 'ENTER para voltar ao início', next: { scene: 'Title' },
   };
 }
 
-export const DEBRIEFS: Record<string, () => DebriefSpec> = { fase1, fase2 };
+export const DEBRIEFS: Record<string, () => DebriefSpec> = { fase1, fase2, fase3 };

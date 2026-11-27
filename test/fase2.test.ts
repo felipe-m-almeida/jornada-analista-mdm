@@ -172,8 +172,8 @@ describe('decisões e RACI', () => {
     choose('model', 'fiscal', {});
     expect(raci().every(r => r.a === 'Fiscal')).toBe(true);
   });
-  it('o debriefing da fase 1 leva à fase 2, e o da fase 2 ao início', () => {
+  it('o debriefing da fase 1 leva à fase 2, e o da fase 2 à fase 3', () => {
     expect(DEBRIEFS.fase1().next).toEqual({ scene: 'World', data: { chapter: -2, carry: true } });
-    expect(DEBRIEFS.fase2().next.scene).toBe('Title');
+    expect(DEBRIEFS.fase2().next).toEqual({ scene: 'World', data: { chapter: -3, carry: true } });
   });
 });

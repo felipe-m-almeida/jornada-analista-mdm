@@ -8,8 +8,10 @@ import { G, run, beginChapter, type Dir } from '../state';
 import { CHAPTERS } from '../data/chapters';
 import { FASE1 } from '../data/fase1Mapa';
 import { FASE2, fase2Intro } from '../data/fase2Mapa';
-import { A, newAcademy, startFase2 } from '../governanca';
-import { NEED_FIELDS } from '../investigacoes';
+import { FASE3, fase3Intro } from '../data/fase3Mapa';
+import { A, newAcademy, startFase2, startFase3 } from '../governanca';
+import { NEED_FIELDS, NEED_SAMPLES } from '../investigacoes';
+import { NEED_EVIDENCE } from '../data/fase1Mapa';
 import { ENEMIES } from '../data/enemies';
 import type { Ent, Page } from '../data/types';
 import { bindApi } from '../api';
@@ -49,6 +51,7 @@ export class World extends Phaser.Scene {
   init(data: { chapter: number; carry: boolean }) {
     if (data.chapter === -1) { newAcademy(); beginChapter(FASE1, data.chapter, false); }
     else if (data.chapter === -2) { FASE2.intro = fase2Intro(startFase2(data.carry)); beginChapter(FASE2, data.chapter, false); }
+    else if (data.chapter === -3) { FASE3.intro = fase3Intro(startFase3(data.carry)); beginChapter(FASE3, data.chapter, false); }
     else beginChapter(CHAPTERS[data.chapter], data.chapter, data.carry);
   }
 
@@ -124,9 +127,9 @@ export class World extends Phaser.Scene {
   makeEnt(e: Ent): EntView {
     const shadow = this.add.ellipse(e.x * T + 8, e.y * T + 15, 10, 3, 0x000000, 0.3).setDepth(9);
     let spr: Phaser.GameObjects.Sprite;
-    const foe = e.enemy ?? e.symptom ?? e.field;
+    const foe = e.enemy ?? e.symptom ?? e.field ?? e.sample;
     if (foe) {
-      const d = e.field ? { spr: 'pasta', pal: 'pasta' } : ENEMIES[foe];
+      const d = e.field || e.sample ? { spr: 'pasta', pal: 'pasta' } : ENEMIES[foe];
       spr = this.add.sprite(e.x * T + 8, e.y * T + 14, tex(this, d.spr, d.pal)).setOrigin(0.5, 1);
       // flutua e "respira"
       this.tweens.add({ targets: spr, y: spr.y - 2, duration: 700 + (e.x * 37) % 300, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
@@ -147,7 +150,7 @@ export class World extends Phaser.Scene {
     spr.setDepth(10 + e.y);
     const v: EntView = { e, spr, shadow };
     if (foe || e.mark) {
-      const [ch, col] = e.symptom || e.field ? ['?', C.cy] : e.enemy ? ['!', C.r] : ['!', C.y];
+      const [ch, col] = e.symptom || e.field || e.sample ? ['?', C.cy] : e.enemy ? ['!', C.r] : ['!', C.y];
       v.mark = txt(this, ch, e.x * T + 8, e.y * T + (foe ? -14 : -20), col, 'center').setDepth(900);
       this.tweens.add({ targets: v.mark, y: v.mark.y - 2, duration: 380, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
     }
@@ -210,7 +213,7 @@ export class World extends Phaser.Scene {
     const [dx, dy] = DIRS[G.p.dir], fx = G.p.x + dx, fy = G.p.y + dy;
     const e = this.entAt(fx, fy);
     if (e) {
-      if (e.enemy || e.symptom || e.field) return this.encounter(e);
+      if (e.enemy || e.symptom || e.field || e.sample) return this.encounter(e);
       const v = this.ents.find(o => o.e === e);
       if (v) {
         // o NPC se vira para quem chegou
@@ -235,7 +238,7 @@ export class World extends Phaser.Scene {
 
   /** chefe só depois da porta; os outros abrem a batalha com uma transição */
   encounter(e: Ent) {
-    if (e.symptom || e.field) return this.transition('Investigation', { ent: e }, e);
+    if (e.symptom || e.field || e.sample) return this.transition('Investigation', { ent: e }, e);
     const d = ENEMIES[e.enemy!];
     if (d.boss && !G.flags.door) return this.say(['O chefe nem te nota. Fale com a gerência primeiro.']);
     this.transition('Battle', { ent: e }, e);
@@ -297,7 +300,7 @@ export class World extends Phaser.Scene {
   update() {
     this.frame++;
     this.animG.clear(); drawAnimated(painter(this.animG), run.ch, run.map, this.frame);
-    this.ents.forEach(v => v.mark?.setVisible(v.e.enemy || v.e.symptom || v.e.field ? true : !!v.e.mark?.()));
+    this.ents.forEach(v => v.mark?.setVisible(v.e.enemy || v.e.symptom || v.e.field || v.e.sample ? true : !!v.e.mark?.()));
     this.drawHud();
     if (this.busy) return;
     if (this.dialog.update()) return;
@@ -317,7 +320,7 @@ export class World extends Phaser.Scene {
       if (!held[d] && !hit[d]) continue;   // toque rápido também anda uma casa
       G.p.dir = d;
       const [dx, dy] = DIRS[d], nx = G.p.x + dx, ny = G.p.y + dy, e = this.entAt(nx, ny);
-      if (e && (e.enemy || e.symptom || e.field) && m.cool === 0) { this.facePlayer(); return this.encounter(e); }
+      if (e && (e.enemy || e.symptom || e.field || e.sample) && m.cool === 0) { this.facePlayer(); return this.encounter(e); }
       if (!this.blocked(nx, ny)) {
         m.tx = nx; m.ty = ny; m.moving = true; m.prog = 0; moved = true;
         this.dust.emitParticleAt(this.player.x + 8, this.player.y + 16, 2);
@@ -333,8 +336,9 @@ export class World extends Phaser.Scene {
     if (run.ch.academy) {
       this.hud.clear();
       painter(this.hud)(0, 0, W, 13, 'rgba(26,28,44,.88)');
-      const n = run.chi === -2 ? Object.keys(A.owners).length : A.evidences.length;
-      this.hudQ.setPosition(4, 3).setText(`${run.chi === -2 ? 'MAPEADOS' : 'EVIDÊNCIAS'} ${n}/4`).setColor(n >= NEED_FIELDS ? C.lg : C.y);
+      const [label, n, need] = run.chi === -2 ? ['MAPEADOS', Object.keys(A.owners).length, NEED_FIELDS]
+        : run.chi === -3 ? ['AMOSTRAS', Object.keys(A.samples).length, NEED_SAMPLES] : ['EVIDÊNCIAS', A.evidences.length, NEED_EVIDENCE];
+      this.hudQ.setPosition(4, 3).setText(`${label} ${n}/4`).setColor(n >= need ? C.lg : C.y);
       this.hudR.setText(`CAPITAL ${A.capital}`).setColor(C.cy);
       return;
     }

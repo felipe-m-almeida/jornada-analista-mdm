@@ -6,6 +6,7 @@ import { SFX } from '../sfx';
 import { CHAPTERS } from '../data/chapters';
 import { FASE1 } from '../data/fase1Mapa';
 import { FASE2 } from '../data/fase2Mapa';
+import { FASE3 } from '../data/fase3Mapa';
 
 /** módulos da tela inicial e as fases de cada um (chapter < 0 = fase da Governança) */
 interface Module { name: [string, string]; desc: string; color: string; items: { label: string; chapter: number }[] }
@@ -13,7 +14,8 @@ export const MODULES: Module[] = [
   { name: ['ANÁLISE DE', 'CADASTRO'], desc: 'Corrigir os dados na prática', color: C.y,
     items: CHAPTERS.map((ch, i) => ({ label: `Fase ${i + 1}: ${ch.title}`, chapter: i })) },
   { name: ['GOVERNANÇA DE', 'CADASTRO'], desc: 'Decidir e convencer a diretoria', color: C.cy,
-    items: [{ label: `Fase 1: ${FASE1.title}`, chapter: -1 }, { label: `Fase 2: ${FASE2.title}`, chapter: -2 }] },
+    items: [{ label: `Fase 1: ${FASE1.title}`, chapter: -1 }, { label: `Fase 2: ${FASE2.title}`, chapter: -2 },
+            { label: `Fase 3: ${FASE3.title}`, chapter: -3 }] },
 ];
 import { AVATARS } from '../data/avatars';
 

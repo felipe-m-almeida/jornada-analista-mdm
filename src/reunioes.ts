@@ -1,9 +1,10 @@
 // Reuniões das fases da Academy. Cada fase tem as suas regras (governanca.ts); aqui elas viram o que a
 // cena Meeting mostra: pergunta da rodada, opções, resultado e desfecho. Sem Phaser, para dar para testar.
-import { A, Meeting, Mediation, PROMISE_ID, SCORE, THRESHOLD, MED_THRESHOLD, ARG_NAME, AREA_NAME,
+import { A, Meeting, Mediation, Workshop, WS_THRESHOLD, PROMISE_ID, SCORE, THRESHOLD, MED_THRESHOLD, ARG_NAME, AREA_NAME,
          type ArgType, type Area } from './governanca';
 import { OBJECTIONS, PROMISE } from './data/fase1';
 import { MEDIATION, FIELDS } from './data/fase2';
+import { WORKSHOP, SAMPLES } from './data/fase3';
 import { shuffle } from './state';
 
 /** cor de cada pedaço de texto, resolvida na cena */
@@ -173,4 +174,66 @@ export function fase2Meeting(): MeetingLike {
   };
 }
 
-export const MEETINGS: Record<string, () => MeetingLike> = { fase1: fase1Meeting, fase2: fase2Meeting };
+// ---------------------------------------------------------------- fase 3: oficina da política de material
+export function fase3Meeting(): MeetingLike {
+  const M = new Workshop(WORKSHOP);
+  const orders = WORKSHOP.map(r => shuffle(r.options.map(o => o.id)));
+  return {
+    barLabel: 'EQUILÍBRIO',
+    people: [{ char: 'igor', x: 172 }, { char: 'ana', x: 232 }, { char: 'cfo', x: 292 }],
+    intro: {
+      title: 'COMO FUNCIONA A OFICINA',
+      text: `Igor e Ana escrevem a política de material. São ${WORKSHOP.length} regras; em cada uma, você propõe UMA.`,
+      rules: [
+        ['A barra é a área menos contente:', 'w'],
+        ['agradar só uma não sobe a barra.', 'w'],
+        ['Precisão técnica: Engenharia.', 'info'],
+        ['Prazo de atendimento: Compras.', 'info'],
+        ['Rigor dosado pelo risco: as duas.', 'good'],
+        ['Sem a amostra que prova: metade.', 'bad'],
+        [`${WS_THRESHOLD.total} assina; ${WS_THRESHOLD.piloto}, com ressalvas`, 'info'],
+      ],
+    },
+    thresholds: [WS_THRESHOLD.piloto, WS_THRESHOLD.total],
+    get score() { return M.score; },
+    get done() { return M.done; },
+    round() {
+      const r = M.current;
+      return { who: r.who, char: r.char, text: r.text, hint: M.hintKnown() ? r.hint : undefined, n: M.round + 1, total: M.rounds.length };
+    },
+    options() {
+      const r = M.current;
+      return orders[M.round].map(id => {
+        const o = r.options.find(x => x.id === id)!;
+        return { id, label: o.label, head: `REGRA DE ${r.topic.toUpperCase()}`, headTone: 'dim' as Tone, body: o.detail };
+      });
+    },
+    play(id) {
+      const r = M.current, o = r.options.find(x => x.id === id)!;
+      const p = M.play(id);
+      const why = o.needs ? (p.full ? 'A regra ataca a causa, e a sua amostra prova o ponto: as duas áreas aceitam.'
+                                    : `A regra é boa, mas a amostra "${SAMPLES[o.needs].name}" ficou fraca: o argumento vale metade.`)
+        : o.eng > 0 && o.com < 0 ? 'Agrada a Engenharia e afasta Compras: o equilíbrio fica no lado mais fraco.'
+        : o.com > 0 && o.eng < 0 ? 'Agrada Compras e afasta a Engenharia: o equilíbrio fica no lado mais fraco.'
+        : 'Ninguém ganha: essa regra não resolve o problema.';
+      const reaction = p.delta >= 10 ? 'Assim eu assino.' : p.delta > 0 ? 'Pode ser, mas falta alguma coisa.'
+        : p.eng + p.com > 0 ? 'Para um lado está ótimo. Para o outro, não.' : 'Assim não dá.';
+      return {
+        who: r.who, reaction, mood: p.delta >= 10 ? 'good' : p.delta > 0 ? 'ok' : 'bad',
+        scoreLine: `Engenharia ${signed(p.eng)} · Compras ${signed(p.com)}`, scoreTone: p.delta >= 10 ? 'good' : p.delta > 0 ? 'mid' : 'bad',
+        notes: `Agora: Engenharia ${M.eng} · Compras ${M.com}`,
+        why, whyTone: o.needs && p.full ? 'good' : o.needs ? 'mid' : 'bad',
+      };
+    },
+    close() {
+      const out = M.close();
+      return {
+        title: out.title, text: out.text, tone: out.id === 'total' ? 'good' : out.id === 'piloto' ? 'mid' : 'bad',
+        rows: [['Equilíbrio', `${M.score}/100`], ['Engenharia', `${M.eng}`], ['Compras', `${M.com}`], ['Capital político', `${A.capital}`]],
+        nextLabel: 'ENTER: decidir o rigor da política', next: { scene: 'Decision', data: { key: 'fase3-rigor' } },
+      };
+    },
+  };
+}
+
+export const MEETINGS: Record<string, () => MeetingLike> = { fase1: fase1Meeting, fase2: fase2Meeting, fase3: fase3Meeting };

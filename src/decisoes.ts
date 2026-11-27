@@ -3,6 +3,7 @@
 import { A, decide, choose, type Effects } from './governanca';
 import { DOMAINS, type DomainOption } from './data/fase1';
 import { MODELS, SPONSORS } from './data/fase2';
+import { RIGOR } from './data/fase3';
 
 export interface DecisionOption {
   id: string; name: string; gain: string; cost: string; later: string;
@@ -29,4 +30,7 @@ export const DECISIONS: Record<string, () => DecisionSpec> = {
   'fase2-sponsor': () => ({
     title: 'Quem patrocina o programa?', options: SPONSORS,
     apply: o => choose('sponsor', o.id, o.effects), next: { scene: 'Debrief', data: { key: 'fase2' } } }),
+  'fase3-rigor': () => ({
+    title: 'Quão rígida é a política de material?', options: RIGOR,
+    apply: o => choose('rigor', o.id, o.effects), next: { scene: 'Debrief', data: { key: 'fase3' } } }),
 };
