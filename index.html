@@ -72,6 +72,10 @@ function typed(lines, chars, x, y, lh = 13, col = C.w) {
   lines.forEach((ln, i) => { if (left > 0) txt(ln.slice(0, left), x, y + i * lh, col); left -= ln.length; });
 }
 const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+function shuffle(list) {
+  for (let i = list.length - 1; i > 0; i--) { const j = rnd(0, i); [list[i], list[j]] = [list[j], list[i]]; }
+  return list;
+}
 
 // ---------------------------------------------------------------- som
 let AC = null, muted = false;
@@ -136,6 +140,7 @@ const TWIN = ['........','........','........','..kkkk..','.kooook.','kooooook',
 const SPR = {
   person: PERSON,
   personBack: PERSON.map((r, i) => i === 6 ? '....kssssssk....' : r),
+  // capítulo 1
   paper: [
     '................',
     '...kkkkkkkkk....',
@@ -191,6 +196,97 @@ const SPR = {
     'kkkkkkkkkkkkkkkk',
     '................',
   ],
+  // capítulo 2
+  unit: [
+    '................',
+    '..kkkkkkkkkkkk..',
+    '..kyyyyyyyyyyk..',
+    '..kkkkkkkkkkkk..',
+    '..kooooooooook..',
+    '..kokkooookkok..',
+    '..kookooookook..',
+    '..kooooooooook..',
+    '..kooookkooook..',
+    '..kooooooooook..',
+    '..kwwwwwwwwwwk..',
+    '..kwkkwkwwkkwk..',
+    '..kwwwwwwwwwwk..',
+    '..kooooooooook..',
+    '..kkkkkkkkkkkk..',
+    '................',
+  ],
+  card: [
+    '................',
+    '................',
+    '.kkkkkkkkkkkkkk.',
+    '.kppppppppppppk.',
+    '.kpwwwwpkkkkkpk.',
+    '.kpwkkwpppppppk.',
+    '.kpwwwwpkkkkppk.',
+    '.kpwkkwpppppppk.',
+    '.kpwwwwpppppppk.',
+    '.kppppppppppppk.',
+    '.kprrprrprrprrpk',
+    '.kppppppppppppk.',
+    '.kkkkkkkkkkkkkk.',
+    '..k.k.k.k.k.k...',
+    '................',
+    '................',
+  ],
+  msg: [
+    '................',
+    '................',
+    'kkkkkkkkkkkkkkkk',
+    'kkwwwwwwwwwwwwkk',
+    'kwkwwwwwwwwwwkwk',
+    'kwwkwwwwwwwwkwwk',
+    'kwwwkwwwwwwkwwwk',
+    'kwwwwkkwwkkwwwwk',
+    'kwwwwwwkkwwwwwwk',
+    'kwwwwwwwwwwwwwwk',
+    'kwwrrwwwwwwrrwwk',
+    'kwwwwwwwwwwwwwwk',
+    'kkkkkkkkkkkkkkkk',
+    '....kyyyyyyk....',
+    '....kykkkkyk....',
+    '....kkkkkkkk....',
+  ],
+  cut: [
+    '................',
+    '.kkkkkkkkkk.....',
+    '.kwwwwwwwwkk....',
+    '.kwkkwkkwwwk....',
+    '.kwwwwwwwwk.....',
+    '.kwkkkwkkwwk....',
+    '.kwwwwwwwwk.....',
+    '.kwkwwkkwwwk....',
+    '.kwwwwwwwwk..kk.',
+    '.kwrrwwrrwwk.kwk',
+    '.kwwwwwwwwk..kwk',
+    '.kwwkkkkwwwk..k.',
+    '.kwwwwwwwwk.....',
+    '.kwwwwwwwwwk....',
+    '.kkkkkkkkkk.....',
+    '................',
+  ],
+  spaghetti: [
+    'kkkk........kkkk',
+    'kbbkrrrrrrrrkggk',
+    'kbbk........kggk',
+    'kkkkyo....oykkkk',
+    '.y.o.y....y.o.y.',
+    '.y..o.ykky.o..y.',
+    '.y...kkwwkk...y.',
+    '.y..kwkwwkwk..y.',
+    '.y..kwwwwwwk..y.',
+    '.y..kwkkkkwk..y.',
+    '.y...kkkkkk...y.',
+    '.y..o.y..y.o..y.',
+    'kkkko.y..y.okkkk',
+    'kppk...yy...kllk',
+    'kppkrrrrrrrrkllk',
+    'kkkk........kkkk',
+  ],
 };
 const SKIN = '#f2c29b';
 const PAL = {
@@ -199,10 +295,18 @@ const PAL = {
   ana:    { k:C.k, y:C.pu, s:SKIN,      b:C.r,  d:C.db, w:C.w },
   carlos: { k:C.k, y:C.w,  s:'#c98b5e', b:C.o,  d:C.dg, w:C.k },
   helena: { k:C.k, y:'#3a2a3a', s:SKIN, b:C.l,  d:C.dg, w:C.w },
+  rosa:   { k:C.k, y:C.g,  s:'#c98b5e', b:C.y,  d:C.dg, w:C.o },
+  marta:  { k:C.k, y:'#2b2233', s:SKIN, b:C.pu, d:C.db, w:C.w },
+  bruno:  { k:C.k, y:C.o,  s:SKIN,      b:C.dg, d:C.k,  w:C.lg },
   paper:  { k:C.k, w:C.w, r:C.r },
   ghost:  { k:C.k, g:'#c7cfe8', w:C.w },
   twins:  { k:C.k, o:C.lb },
   sheet:  { k:C.k, G:C.g, l:C.lg, r:C.r },
+  unit:   { k:C.k, y:C.y, o:C.o, w:C.w },
+  card:   { k:C.k, p:'#8e6fb0', w:C.w, r:C.r },
+  msg:    { k:C.k, w:C.w, r:C.r, y:C.y },
+  cut:    { k:C.k, w:'#e8dcc0', r:C.r },
+  spaghetti: { k:C.k, b:C.b, g:C.g, p:C.o, l:C.lg, r:C.r, y:C.y, o:C.cy, w:C.w },
 };
 const sprCache = {};
 function sprite(name, pal) {
@@ -225,42 +329,22 @@ function drawSpr(name, pal, x, y, sc = 1, flip = false) {
   ctx.restore();
 }
 
-// ---------------------------------------------------------------- mapa (20 x 15)
-// # parede  S prateleira  D mesa  M máquina  = esteira  C café  X porta trancada
-const MAP0 = [
-  '####################',
-  '#S.S.S.#D..D.#.....#',
-  '#S.S.S.#.....#.....#',
-  '#......#D..D.#.....#',
-  '#......#.....#.....#',
-  '###.#####.#####X####',
-  '#..................#',
-  '#..==========......#',
-  '#..................#',
-  '#MM....MM....MM....#',
-  '#..................#',
-  '#..==========...C..#',
-  '#..................#',
-  '#..................#',
-  '####################',
-];
-const SOLID = '#SDMC=X';
-function zoneOf(x, y) {
-  if (y < 5) return x <= 6 ? 'Almoxarifado' : x <= 12 ? 'Compras' : 'Sala da Planilha';
-  if (y > 5) return 'Chão de Fábrica';
-  return null;
-}
-
-// ---------------------------------------------------------------- conteúdo educativo
+// ---------------------------------------------------------------- habilidades e inimigos
 const SKILLS = {
-  padronizar: { name:'Padronizar', desc:'Aplica o padrão de descrição do dicionário de dados.' },
-  validar:    { name:'Validar',    desc:'Regras na entrada: campo obrigatório, formato, domínio.' },
-  mesclar:    { name:'Mesclar',    desc:'Junta os duplicados no registro mestre.' },
-  workflow:   { name:'Workflow',   desc:'Fluxo único e rastreável: quem pede, valida e aprova.' },
-  governanca: { name:'Governança', desc:'Define o dono de cada dado e as regras escritas.' },
+  padronizar:  { name:'Padronizar',  desc:'Aplica o padrão de descrição do dicionário de dados.' },
+  validar:     { name:'Validar',     desc:'Regras na entrada: campo obrigatório, formato, domínio.' },
+  mesclar:     { name:'Mesclar',     desc:'Junta os duplicados no registro mestre.' },
+  workflow:    { name:'Workflow',    desc:'Fluxo único e rastreável: quem pede, valida e aprova.' },
+  governanca:  { name:'Governança',  desc:'Define o dono de cada dado e as regras escritas.' },
+  mapear:      { name:'Mapear',      desc:'De-para entre sistemas: código ISO e conversão de unidade.' },
+  consultar:   { name:'Consultar Fonte', desc:'Confere o dado na fonte oficial (Receita, SEFAZ).' },
+  reprocessar: { name:'Reprocessar', desc:'Reenvia a mensagem ao ERP. Só funciona com a causa corrigida.' },
+  centralizar: { name:'Centralizar', desc:'Hub de MDM: uma fonte, publicada para todos os sistemas.' },
 };
+const has = id => G.skills.includes(id);
 
 const ENEMIES = {
+  // ---------- capítulo 1
   desc: {
     name:'Descrição Bagunçada', spr:'paper', pal:'paper', hp:24, weak:'padronizar',
     intro:['Uma DESCRIÇÃO BAGUNÇADA trava a linha de produção!',
@@ -288,86 +372,297 @@ const ENEMIES = {
     analyze:['Cada cópia guarda um pedaço do saldo de estoque.', 'Se você não juntar as cópias, elas continuam se multiplicando.', 'Fraqueza: MESCLAR (deduplicação).'],
     attacks:[['o estoque ficou dividido em 3 códigos!', 4], ['o comprador viu saldo zero e comprou mais!', 5], ['o inventário não bate!', 3]],
     regenMsg:'Alguém criou mais uma cópia! Os gêmeos recuperam {n} de vida.',
+    superMsg:'Cópias mescladas no registro mestre! Elas não voltam mais.',
+    hint:b => b.merged ? null : has('mesclar') ? 'Dica: use MESCLAR para juntar as cópias.'
+            : 'Dica: as cópias se multiplicam mais rápido do que você corrige. Alguém no Almoxarifado deve saber lidar com isso.',
     quiz:{ q:'Antes de criar um material novo, o que fazer?',
            opts:['Criar logo e conferir depois', 'Buscar duplicados pelos atributos-chave', 'Deixar cada área ter o seu cadastro'], a:1,
            lesson:['Duplicidade espalha o estoque, gera compra desnecessária e, em fornecedor, até pagamento em dobro.',
                    'Busque antes de criar (descrição padronizada, part number, CNPJ) e mescle as cópias no registro mestre.'] },
   },
-  boss: {
+  planilha: {
     name:'Planilhão Paralelo', spr:'sheet', pal:'sheet', hp:50, weak:'workflow', shield:true, boss:true,
     intro:['PLANILHÃO PARALELO: "14 abas, 3 versões FINAL e nenhum dono!"', '"Aqui todo mundo cadastra por fora. O sistema que se vire!"'],
     analyze:['Uma planilha fora do sistema, que todo mundo edita e ninguém responde por ela.', 'Escudo SEM DONO: nenhuma correção se sustenta enquanto ele existir.', 'Primeiro GOVERNANÇA, depois WORKFLOW.'],
     attacks:[['mandou "cadastro_FINAL_v3_agora_vai.xlsx" por e-mail!', 5], ['colou 2.000 linhas sem validar!', 6], ['a macro quebrou e levou o PROCV junto!', 4]],
+    hint:b => b.shield ? 'Dica: enquanto a planilha não tiver dono, nada se sustenta. Use GOVERNANÇA.'
+            : !has('workflow') ? 'Dica: sem um fluxo de aprovação, a planilha volta a crescer. A Ana, de Compras, conhece o WORKFLOW.' : null,
     quiz:{ q:'Como acabar de vez com a planilha paralela?',
            opts:['Proibir planilhas e pronto', 'Definir o dono do dado e um fluxo único de solicitação e aprovação', 'Contratar mais gente para digitar'], a:1,
            lesson:['A governança diz QUEM decide sobre cada dado. O workflow diz COMO se pede, valida e aprova.',
                    'Juntos, eles criam a fonte única da verdade: o registro mestre (golden record) que todas as áreas usam.'] },
   },
+  // ---------- capítulo 2
+  unidade: {
+    name:'Unidade Trocada', spr:'unit', pal:'unit', hp:36, weak:'mapear',
+    intro:['A UNIDADE TROCADA bloqueia a doca!', '"O MDM mandou PC, o ERP entende outra coisa, a nota saiu em KG... e daí?"'],
+    analyze:['O MDM envia "PC" (peça). O ERP espera o código ISO da unidade.', 'E ninguém cadastrou que 1 CX = 12 UN.', 'Fraqueza: MAPEAR (de-para e conversão).'],
+    attacks:[['o ERP recebeu "PC" e não sabe o que é!', 5], ['a caixa com 12 unidades foi faturada como 1!', 7], ['o pedido saiu em KG em vez de UN!', 6]],
+    hint:() => has('mapear') ? null : 'Dica: a Dona Rosa, da Expedição, sabe fazer o de-para de unidades.',
+    quiz:{ q:'O MDM manda "PC" e o ERP não reconhece. Como resolver de vez?',
+           opts:['Corrigir à mão a cada pedido', 'Mapear a unidade pelo código ISO e cadastrar a conversão', 'Usar KG para tudo'], a:1,
+           lesson:['Unidade de medida é dado mestre. Cada sistema pode ter um código próprio, mas o código ISO é o idioma comum entre eles.',
+                   'O de-para liga os códigos, e a unidade alternativa guarda a conversão: 1 CX = 12 UN. Sem isso, erra a nota, o estoque e o frete.'] },
+  },
+  cnpj: {
+    name:'CNPJ Fantasma', spr:'card', pal:'card', hp:38, weak:'consultar',
+    intro:['Um CNPJ FANTASMA assombra o Fiscal!', 'O dígito verificador confere... mas a empresa não existe mais.'],
+    analyze:['O CNPJ tem formato e dígito verificador válidos...', '...mas na Receita Federal a empresa está BAIXADA.', 'Fraqueza: CONSULTAR FONTE oficial.'],
+    attacks:[['a nota foi emitida para um CNPJ baixado!', 6], ['o pagamento caiu num fornecedor inapto!', 7], ['o SPED acusou inconsistência!', 5]],
+    hint:() => has('consultar') ? null : 'Dica: a Marta, do Fiscal, sabe consultar a fonte oficial.',
+    quiz:{ q:'O CNPJ passou no dígito verificador. Isso garante que o fornecedor existe?',
+           opts:['Sim, o dígito prova tudo', 'Não: é preciso consultar a situação na Receita', 'Só se tiver inscrição estadual'], a:1,
+           lesson:['O dígito verificador só prova que o número tem o formato certo. Se a empresa está ativa, baixada ou inapta, só a fonte oficial diz.',
+                   'Consulte na criação do cadastro e de novo de tempos em tempos: quem está ativo hoje pode estar inapto amanhã.'] },
+  },
+  fila: {
+    name:'Mensagem Travada', spr:'msg', pal:'msg', hp:36, weak:'reprocessar', needsDiagnosis:true,
+    intro:['Uma MENSAGEM TRAVADA bloqueia a fila de integração!', 'Status: ERRO. Tentativas de reprocessamento: 47.'],
+    diagnosis:['Você abriu o log de erro da mensagem.', 'Erro: "Grupo de mercadorias 999 não existe no ERP". A causa estava no cadastro.', 'Você corrigiu o grupo no MDM, na origem. Agora sim: REPROCESSAR vai funcionar.'],
+    analyze:['Causa corrigida no MDM. Fraqueza: REPROCESSAR.'],
+    attacks:[['a fila de integração cresceu para 300 mensagens!', 5], ['o pedido não chegou ao ERP!', 6], ['alguém reprocessou tudo de novo, sem olhar o erro!', 7]],
+    hint:b => !b.diagnosed ? 'Dica: antes de reprocessar, use ANALISAR para ler o log de erro.'
+            : !has('reprocessar') ? 'Dica: o Bruno, da TI, fica no Monitoramento e sabe reprocessar mensagens.' : null,
+    quiz:{ q:'Uma mensagem de integração falhou. Qual é o primeiro passo?',
+           opts:['Reprocessar até passar', 'Ler o log de erro e corrigir a causa', 'Apagar a mensagem da fila'], a:1,
+           lesson:['Reprocessar sem corrigir a causa só repete o erro e enche a fila.',
+                   'O log diz onde está o problema: se é no dado, corrige no MDM, na origem; se é configuração, chama a TI. Depois, reprocessa.'] },
+  },
+  truncado: {
+    name:'Texto Truncado', spr:'cut', pal:'cut', hp:36, weak:'validar',
+    intro:['Um TEXTO TRUNCADO escapa da integração!',
+           'No MDM: "PARAFUSO SEXTAVADO M10X30 AÇO INOX ROSCA PARCIAL".',
+           'No ERP chegou: "PARAFUSO SEXTAVADO M10X30 AÇO INOX ROSCA". Total ou parcial? Ninguém sabe.'],
+    analyze:['O MDM aceita 60 caracteres na descrição. O ERP guarda só 40.', 'O resto é cortado em silêncio: o item chega diferente do que foi aprovado.', 'A descrição já está no padrão: PADRONIZAR não resolve. Fraqueza: VALIDAR contra o limite do destino.'],
+    attacks:[['o ERP gravou "ROSCA" sem dizer se é total ou parcial!', 5], ['dois itens diferentes ficaram com o mesmo texto no ERP!', 7], ['o comprador pediu a peça errada pelo texto cortado!', 6]],
+    hint:() => 'Dica: o problema não é o padrão, é o limite do campo no ERP. Uma regra de VALIDAR na entrada barra o texto longo.',
+    quiz:{ q:'O MDM aceita 60 caracteres e o ERP só 40. Onde resolver?',
+           opts:['Deixar o ERP cortar o que sobrar', 'Validar no MDM o limite do campo de destino, já no cadastro', 'Abreviar tudo para caber em 20 caracteres'], a:1,
+           lesson:['O modelo de dados do MDM precisa respeitar os limites de cada sistema de destino: tamanho do campo, formato e valores permitidos.',
+                   'Validar isso na entrada evita o corte silencioso, que faz o registro chegar ao ERP diferente do que foi aprovado.'] },
+  },
+  espaguete: {
+    name:'Espaguete de Interfaces', spr:'spaghetti', pal:'spaghetti', hp:64, weak:'centralizar', links:6, boss:true,
+    intro:['ESPAGUETE DE INTERFACES: "Cada sistema fala direto com todos os outros. Do jeito dele!"',
+           '"Um endereço no CRM, outro no ERP, outro no e-commerce. Qual é o certo? Todos!"'],
+    analyze:['ERP, CRM, WMS e e-commerce: cada um com a sua cópia do cadastro.', '4 sistemas ligados entre si = 6 interfaces. Com 10 sistemas, seriam 45.', 'Fraqueza: CENTRALIZAR num hub de MDM.'],
+    attacks:[['o CRM e o ERP mostram endereços diferentes!', 6], ['o e-commerce vendeu um produto bloqueado!', 8], ['uma interface caiu e ninguém sabe qual!', 7]],
+    regenMsg:'Uma cópia divergente chegou por outra interface! O espaguete recupera {n} de vida.',
+    superMsg:'Agora tudo passa pelo hub de MDM: uma fonte, publicada para todos. As cópias divergentes param!',
+    hint:b => b.links > 0 ? 'Dica: enquanto houver interfaces ponto a ponto, as cópias voltam. CENTRALIZAR ataca a causa.' : null,
+    quiz:{ q:'Qual arquitetura evita cadastros diferentes no ERP, no CRM e no e-commerce?',
+           opts:['Cada sistema com seu cadastro e interface entre todos', 'Um hub de MDM com o registro mestre, publicando para todos', 'Exportar uma planilha toda sexta-feira'], a:1,
+           lesson:['Ponto a ponto, as interfaces crescem rápido: n sistemas pedem n×(n-1)/2 ligações. Com um hub, são só n.',
+                   'O MDM guarda o registro mestre e publica para cada sistema. Mudou na fonte, chega igual em todos.'] },
+  },
 };
 
-const INTRO = [
-  'Indústria Aurora. Segunda-feira, 7h da manhã.',
-  { who:'Helena (Gerente)', text:'Bem-vindo! Você é o nosso novo Analista de MDM: Master Data Management, a gestão dos dados mestres.' },
-  { who:'Helena (Gerente)', text:'Material, fornecedor, cliente... são os dados que todo o resto usa: compra, estoque, produção, nota fiscal.' },
-  { who:'Helena (Gerente)', text:'E hoje eles estão um caos. Descrições bagunçadas, campos vazios, cadastros duplicados. Cada erro vira prejuízo lá na frente.' },
-  { who:'Helena (Gerente)', text:'Corrija os três problemas da fábrica e me encontre perto da sala trancada. Boa sorte!' },
-  'Setas/WASD: andar. ENTER/Espaço: falar e confirmar. X/Esc: voltar. C: caderno de lições.',
-];
+// ---------------------------------------------------------------- capítulos
+function learn(id) { if (!has(id)) G.skills.push(id); SFX.learn(); }
+const teach = (id) => say([`Nova habilidade: ${SKILLS[id].name.toUpperCase()}! ${SKILLS[id].desc}`]);
 
-function learn(id) { if (!G.skills.includes(id)) G.skills.push(id); SFX.learn(); }
+const CH1 = {
+  title:'A Fábrica Despadronizada',
+  map:[
+    '####################',
+    '#S.S.S.#D..D.#.....#',
+    '#S.S.S.#.....#.....#',
+    '#......#D..D.#.....#',
+    '#......#.....#.....#',
+    '###.#####.#####X####',
+    '#..................#',
+    '#..==========......#',
+    '#..................#',
+    '#MM....MM....MM....#',
+    '#..................#',
+    '#..==========...C..#',
+    '#..................#',
+    '#..................#',
+    '####################',
+  ],
+  start:{ x:9, y:13 },
+  door:{ x:15, y:5 },
+  zones:[
+    { name:'Almoxarifado',     x0:1,  y0:1, x1:6,  y1:4,  floor:['#8aa3b6', C.l] },
+    { name:'Compras',          x0:8,  y0:1, x1:12, y1:4,  floor:['#8aa3b6', C.l] },
+    { name:'Sala da Planilha', x0:14, y0:1, x1:18, y1:4,  floor:[C.t, '#2b6a6f'] },
+    { name:'Chão de Fábrica',  x0:1,  y0:6, x1:18, y1:13, floor:[C.gr], line:'#4d6079' },
+  ],
+  base:{ floor:[C.gr], line:'#4d6079' },
+  belts:[{ row:7, from:3, to:12 }, { row:11, from:3, to:12 }],
+  levelHeal:0,   // 0 = energia cheia ao subir de nível
+  intro:[
+    'Indústria Aurora. Segunda-feira, 7h da manhã.',
+    { who:'Helena (Gerente)', text:'Bem-vindo! Você é o nosso novo Analista de MDM: Master Data Management, a gestão dos dados mestres.' },
+    { who:'Helena (Gerente)', text:'Material, fornecedor, cliente... são os dados que todo o resto usa: compra, estoque, produção, nota fiscal.' },
+    { who:'Helena (Gerente)', text:'E hoje eles estão um caos. Descrições bagunçadas, campos vazios, cadastros duplicados. Cada erro vira prejuízo lá na frente.' },
+    { who:'Helena (Gerente)', text:'Corrija os três problemas da fábrica e me encontre perto da sala trancada. Boa sorte!' },
+    'Setas/WASD: andar. ENTER/Espaço: falar e confirmar. X/Esc: voltar. C: caderno de lições.',
+  ],
+  radio:'Helena falando: ótimo trabalho! Me encontre perto da porta trancada, no Chão de Fábrica.',
+  flavor:{
+    S:'Prateleira lotada. Três caixas com o mesmo parafuso, cada uma com uma etiqueta diferente.',
+    D:'Na tela: "cadastro_fornecedores_NOVO (2).xlsx". Melhor não mexer.',
+    M:'A máquina está parada esperando o código certo do material.',
+    X:'Porta trancada. Uma placa diz: "Sala da Planilha. Entrada só com autorização da gerência."',
+  },
+  end:['A fábrica agora tem uma', 'fonte única da verdade.'],
+  ents:[
+    { x:2, y:4, pal:'jorge', mark:() => !has('mesclar'), talk() {
+        const who = 'Seu Jorge (Almoxarife)';
+        if (has('mesclar')) return say([{ who, text:'Regra de ouro: primeiro procura se já existe, depois cria. Sempre.' }]);
+        say([{ who, text:'Rapaz, tenho o mesmo parafuso em três códigos. Um tem saldo, os outros dois estão zerados...' },
+             { who, text:'...aí o comprador olha um código zerado e compra mais! O almoxarifado está entupido de parafuso.' },
+             { who, text:'Vou te ensinar a MESCLAR: escolhe o registro mestre e junta as cópias nele, com o saldo e o histórico.' }],
+            () => { learn('mesclar'); teach('mesclar'); });
+    } },
+    { x:10, y:4, pal:'ana', mark:() => !has('workflow'), talk() {
+        const who = 'Ana (Compras)';
+        if (has('workflow')) return say([{ who, text:'Sem fluxo, pedido de cadastro vira e-mail perdido e aprovação de corredor.' }]);
+        say([{ who, text:'Aqui cada um pede cadastro de um jeito: e-mail, mensagem, bilhete na mesa... e ninguém sabe quem aprovou.' },
+             { who, text:'O que resolve é um WORKFLOW: um caminho único, com quem pede, quem valida e quem aprova, tudo registrado.' }],
+            () => { learn('workflow'); teach('workflow'); });
+    } },
+    { x:16, y:8, pal:'carlos', talk() {
+        const who = 'Carlos (Operador)';
+        say([{ who, text:'A ordem de produção pediu 500 KG de arruela. Era para ser 500 UNIDADES!' },
+             { who, text:'Unidade de medida errada no cadastro vira prejuízo aqui no chão de fábrica.' },
+             { who, text:'E tem uma descrição bagunçada travando a esteira aí embaixo. Cuidado.' }]);
+    } },
+    { x:16, y:6, pal:'helena', mark:() => G.wins >= need() && !G.flags.door, talk() {
+        const who = 'Helena (Gerente)';
+        if (G.flags.door) return say([{ who, text:'A planilha está te esperando. Lembre: primeiro o dono, depois o fluxo.' }]);
+        if (G.wins < need()) {
+          const pages = [{ who, text:`Os relatórios ainda não batem. Corrija os problemas da fábrica primeiro. Progresso: ${G.wins}/${need()}.` }];
+          if (!has('workflow')) pages.push({ who, text:'E passe em Compras: a Ana conhece um tal de WORKFLOW que vai te ajudar mais tarde.' });
+          return say(pages);
+        }
+        say([{ who, text:'Você mostrou resultado: a qualidade dos dados subiu. Agora vamos à raiz do problema.' },
+             { who, text:'Atrás desta porta mora a PLANILHA PARALELA, onde todo mundo cadastra por fora do sistema.' },
+             { who, text:'Leve isto: GOVERNANÇA. Cada dado precisa de um dono, e as regras precisam estar escritas.' }],
+            () => { learn('governanca'); openDoor(); say([`Nova habilidade: GOVERNANÇA! ${SKILLS.governanca.desc}`, 'A porta da Sala da Planilha foi destrancada!']); });
+    } },
+    { x:9,  y:10, enemy:'desc' },
+    { x:10, y:2,  enemy:'campo' },
+    { x:4,  y:2,  enemy:'gemeos' },
+    { x:16, y:2,  enemy:'planilha' },
+  ],
+};
 
-const ENT = [
-  { id:'jorge', x:2, y:4, pal:'jorge', mark:() => !G.skills.includes('mesclar'), talk() {
-      const who = 'Seu Jorge (Almoxarife)';
-      if (G.skills.includes('mesclar')) return say([{ who, text:'Regra de ouro: primeiro procura se já existe, depois cria. Sempre.' }]);
-      say([{ who, text:'Rapaz, tenho o mesmo parafuso em três códigos. Um tem saldo, os outros dois estão zerados...' },
-           { who, text:'...aí o comprador olha um código zerado e compra mais! O almoxarifado está entupido de parafuso.' },
-           { who, text:'Vou te ensinar a MESCLAR: escolhe o registro mestre e junta as cópias nele, com o saldo e o histórico.' }],
-          () => { learn('mesclar'); say(['Nova habilidade: MESCLAR! ' + SKILLS.mesclar.desc]); });
-  } },
-  { id:'ana', x:10, y:4, pal:'ana', mark:() => !G.skills.includes('workflow'), talk() {
-      const who = 'Ana (Compras)';
-      if (G.skills.includes('workflow')) return say([{ who, text:'Sem fluxo, pedido de cadastro vira e-mail perdido e aprovação de corredor.' }]);
-      say([{ who, text:'Aqui cada um pede cadastro de um jeito: e-mail, mensagem, bilhete na mesa... e ninguém sabe quem aprovou.' },
-           { who, text:'O que resolve é um WORKFLOW: um caminho único, com quem pede, quem valida e quem aprova, tudo registrado.' }],
-          () => { learn('workflow'); say(['Nova habilidade: WORKFLOW! ' + SKILLS.workflow.desc]); });
-  } },
-  { id:'carlos', x:16, y:8, pal:'carlos', talk() {
-      const who = 'Carlos (Operador)';
-      say([{ who, text:'A ordem de produção pediu 500 KG de arruela. Era para ser 500 UNIDADES!' },
-           { who, text:'Unidade de medida errada no cadastro vira prejuízo aqui no chão de fábrica.' },
-           { who, text:'E tem uma descrição bagunçada travando a esteira aí embaixo. Cuidado.' }]);
-  } },
-  { id:'helena', x:16, y:6, pal:'helena', mark:() => G.wins >= 3 && !G.flags.gov, talk() {
-      const who = 'Helena (Gerente)';
-      if (G.flags.gov) return say([{ who, text:'A planilha está te esperando. Lembre: primeiro o dono, depois o fluxo.' }]);
-      if (G.wins < 3) {
-        const pages = [{ who, text:`Os relatórios ainda não batem. Corrija os problemas da fábrica primeiro. Progresso: ${G.wins}/3.` }];
-        if (!G.skills.includes('workflow')) pages.push({ who, text:'E passe em Compras: a Ana conhece um tal de WORKFLOW que vai te ajudar mais tarde.' });
-        return say(pages);
-      }
-      say([{ who, text:'Você mostrou resultado: a qualidade dos dados subiu. Agora vamos à raiz do problema.' },
-           { who, text:'Atrás desta porta mora a PLANILHA PARALELA, onde todo mundo cadastra por fora do sistema.' },
-           { who, text:'Leve isto: GOVERNANÇA. Cada dado precisa de um dono, e as regras precisam estar escritas.' }],
-          () => { learn('governanca'); G.flags.gov = true; map[5][15] = '.';
-                  say(['Nova habilidade: GOVERNANÇA! ' + SKILLS.governanca.desc, 'A porta da Sala da Planilha foi destrancada!']); });
-  } },
-  { id:'e_desc',   x:9,  y:10, enemy:'desc' },
-  { id:'e_campo',  x:10, y:2,  enemy:'campo' },
-  { id:'e_gemeos', x:4,  y:2,  enemy:'gemeos' },
-  { id:'e_boss',   x:16, y:2,  enemy:'boss' },
-];
+const CH2 = {
+  title:'A Ponte com o ERP',
+  map:[
+    '####################',
+    '#R.R.R#....#D.D.D..#',
+    '#.....#....#.......#',
+    '#R.R.R#....#D.D.D..#',
+    '##X####.QQ.####.####',
+    '#..................#',
+    '#.RR..........RR...#',
+    '#.RR...####...RR...#',
+    '#......#..#........#',
+    '#.......C.#........#',
+    '####.#######.#######',
+    '#K.K.K.K.....======#',
+    '#..................#',
+    '#K.K.K.K...........#',
+    '####################',
+  ],
+  start:{ x:12, y:13 },
+  door:{ x:2, y:4 },
+  zones:[
+    { name:'Sala dos Servidores',   x0:1,  y0:1,  x1:5,  y1:3,  floor:[C.t, '#2b6a6f'] },
+    { name:'Monitoramento',         x0:7,  y0:1,  x1:10, y1:3,  floor:['#29366f', '#253063'] },
+    { name:'Fiscal',                x0:12, y0:1,  x1:18, y1:3,  floor:['#b3a48c', '#a8987f'] },
+    { name:'Copa',                  x0:8,  y0:8,  x1:9,  y1:9,  floor:['#c0805a', '#b07250'] },
+    { name:'Central de Integração', x0:1,  y0:5,  x1:18, y1:9,  floor:['#2f3b5c'], line:'#263049' },
+    { name:'Expedição',             x0:1,  y0:11, x1:18, y1:13, floor:['#7d7a6a'], line:'#6b6858' },
+  ],
+  base:{ floor:['#2f3b5c'], line:'#263049' },
+  belts:[{ row:11, from:13, to:18 }],
+  levelHeal:10,  // medido: sem erro, nunca perde e gasta ~2 cafés; 1 erro por luta perde em ~1 de 4 partidas
+  intro:[
+    'Três semanas depois. A fábrica tem cadastro padronizado e um dono para cada dado.',
+    { who:'Helena (Gerente)', text:'Parabéns pelo primeiro desafio! Mas cadastro bom não basta: ele precisa chegar certo no ERP, no fiscal e na expedição.' },
+    { who:'Helena (Gerente)', text:'O MDM envia o cadastro, o ERP recebe... e alguma coisa no meio do caminho está dando errado.' },
+    { who:'Helena (Gerente)', text:'São quatro problemas espalhados pela Central de Integração. Resolva todos e me encontre na porta da Sala dos Servidores.' },
+    { who:'Helena (Gerente)', text:'E atenção: aqui o ritmo é outro. Subir de nível recupera só um pouco de energia, então use bem os cafés e volte à copa quando precisar.' },
+  ],
+  radio:'Helena falando: a integração voltou a fluir! Me encontre perto da Sala dos Servidores.',
+  flavor:{
+    K:'Pallet pronto para embarque. A etiqueta diz 12 UN, o sistema diz 1 KG.',
+    D:'Na tela: "Consulta de CNPJ... aguardando resposta da Receita".',
+    R:'Servidores zumbindo. Uma luz vermelha pisca no rack da integração.',
+    Q:'Painel da fila: 312 mensagens com ERRO, nenhuma processada na última hora.',
+    '=':'Esteira da doca: caixas esperando a nota fiscal para sair.',
+    X:'Porta trancada. Uma placa diz: "Sala dos Servidores. Entrada só com autorização da gerência."',
+  },
+  end:['O cadastro sai do MDM', 'e chega certo em todo sistema.'],
+  ents:[
+    { x:2, y:12, pal:'rosa', mark:() => !has('mapear'), talk() {
+        const who = 'Dona Rosa (Expedição)';
+        if (has('mapear')) return say([{ who, text:'Unidade é dado mestre também. Errou ali, erra a nota, o estoque e o frete.' }]);
+        say([{ who, text:'Mandei 10 caixas e o ERP faturou 10 unidades! Cada caixa tem 12.' },
+             { who, text:'E o MDM manda "PC", mas o ERP só entende o código ISO da unidade. Sem de-para, nada bate.' },
+             { who, text:'Aprende a MAPEAR: liga o código de um sistema ao do outro e cadastra a conversão, tipo 1 CX = 12 UN.' }],
+            () => { learn('mapear'); teach('mapear'); });
+    } },
+    { x:13, y:2, pal:'marta', mark:() => !has('consultar'), talk() {
+        const who = 'Marta (Fiscal)';
+        if (has('consultar')) return say([{ who, text:'E consulta de novo de tempos em tempos: empresa ativa hoje pode estar inapta amanhã.' }]);
+        say([{ who, text:'O CNPJ passou na validação do dígito e mesmo assim a nota voltou. A empresa estava BAIXADA na Receita!' },
+             { who, text:'Validar o formato não basta. Tem que CONSULTAR A FONTE oficial: situação cadastral, inscrição estadual, endereço.' }],
+            () => { learn('consultar'); teach('consultar'); });
+    } },
+    { x:9, y:2, pal:'bruno', mark:() => !has('reprocessar'), talk() {
+        const who = 'Bruno (TI)';
+        if (has('reprocessar')) return say([{ who, text:'Erro de dado se corrige no MDM, na origem. Erro de configuração é com a TI. O log diz qual é qual.' }]);
+        say([{ who, text:'A fila de integração tem 312 mensagens com erro. Metade do pessoal só aperta "reprocessar" e torce.' },
+             { who, text:'Vou te ensinar a REPROCESSAR. Mas regra da casa: primeiro lê o log e corrige a causa. Reprocessar sem corrigir só repete o erro.' }],
+            () => { learn('reprocessar'); teach('reprocessar'); });
+    } },
+    { x:3, y:5, pal:'helena', mark:() => G.wins >= need() && !G.flags.door, talk() {
+        const who = 'Helena (Gerente)';
+        if (G.flags.door) return say([{ who, text:'O espaguete está te esperando. Uma fonte, publicada para todos.' }]);
+        if (G.wins < need()) return say([{ who, text:`A integração ainda está engasgando. Progresso: ${G.wins}/${need()}.` }]);
+        say([{ who, text:'A integração voltou a fluir. Agora o problema de fundo.' },
+             { who, text:'Na Sala dos Servidores mora o ESPAGUETE DE INTERFACES: cada sistema conversa direto com todos os outros, cada um com a sua cópia do cadastro.' },
+             { who, text:'Leve isto: CENTRALIZAR. O MDM vira o hub: uma fonte, publicada para todos.' }],
+            () => { learn('centralizar'); openDoor(); say([`Nova habilidade: CENTRALIZAR! ${SKILLS.centralizar.desc}`, 'A porta da Sala dos Servidores foi destrancada!']); });
+    } },
+    { x:10, y:12, enemy:'unidade' },
+    { x:17, y:2,  enemy:'cnpj' },
+    { x:9,  y:6,  enemy:'fila' },
+    { x:16, y:8,  enemy:'truncado' },
+    { x:4,  y:2,  enemy:'espaguete' },
+  ],
+};
+const CHAPTERS = [CH1, CH2];
+const SOLID = '#SDMC=XKRQ';
 
 // ---------------------------------------------------------------- estado
-let G, map, D = null, B = null, Q = null, frame = 0;
+let G, CH, CHI = 0, map, D = null, B = null, Q = null, frame = 0;
 function newGame() {
-  map = MAP0.map(r => r.split(''));
-  G = { mode:'title', p:{ x:9, y:13, tx:9, ty:13, dir:'up', moving:false, prog:0, cool:0 },
+  G = { mode:'title', titleCur:0, p:{ x:9, y:13, tx:9, ty:13, dir:'up', moving:false, prog:0, cool:0 },
         hp:30, shownHp:30, maxHp:30, lvl:1, coffee:3, skills:['padronizar', 'validar'], flags:{},
         wins:0, quality:40, quizOk:0, turns:0, lessons:[], zone:'', banner:null };
-  ENT.forEach(e => { e.gone = false; });
   D = B = Q = null;
+  CHI = 0; CH = CH1; map = CH.map.map(r => r.split(''));
 }
+function startChapter(i, carry) {
+  CHI = i; CH = CHAPTERS[i];
+  map = CH.map.map(r => r.split(''));
+  CH.ents.forEach(e => { e.gone = false; });
+  if (!carry && i === 1) { G.lvl = 5; G.maxHp = 50; G.skills = ['padronizar', 'validar', 'mesclar', 'workflow', 'governanca']; }
+  Object.assign(G, { hp:G.maxHp, shownHp:G.maxHp, coffee:3, flags:{}, wins:0, quality:40, quizOk:0, turns:0, zone:'', banner:null });
+  Object.assign(G.p, { x:CH.start.x, y:CH.start.y, tx:CH.start.x, ty:CH.start.y, dir:'up', moving:false, prog:0, cool:0 });
+  G.mode = 'explore';
+  say(CH.intro, onStep);
+}
+function openDoor() { G.flags.door = true; map[CH.door.y][CH.door.x] = '.'; }
+const zoneOf = (x, y) => CH.zones.find(z => x >= z.x0 && x <= z.x1 && y >= z.y0 && y <= z.y1) || null;
+// quantos problemas (sem o chefe) a Helena exige antes de abrir a porta
+const need = () => CH.ents.filter(e => e.enemy && !ENEMIES[e.enemy].boss).length;
 
 // ---------------------------------------------------------------- diálogo
 function say(list, done) {
@@ -404,12 +699,12 @@ function openNotebook() {
 
 // ---------------------------------------------------------------- exploração
 const DIRS = { up:[0, -1], down:[0, 1], left:[-1, 0], right:[1, 0] };
-const entAt = (x, y) => ENT.find(e => !e.gone && e.x === x && e.y === y);
+const entAt = (x, y) => CH.ents.find(e => !e.gone && e.x === x && e.y === y);
 const blocked = (x, y) => SOLID.includes((map[y] || [])[x] || '#') || !!entAt(x, y);
 
 function onStep() {
   const z = zoneOf(G.p.x, G.p.y);
-  if (z && z !== G.zone) { G.zone = z; G.banner = { text:z, t:110 }; }
+  if (z && z.name !== G.zone) { G.zone = z.name; G.banner = { text:z.name, t:110 }; }
 }
 function interact() {
   const p = G.p, [dx, dy] = DIRS[p.dir], fx = p.x + dx, fy = p.y + dy;
@@ -420,10 +715,7 @@ function interact() {
     G.hp = G.shownHp = G.maxHp; G.coffee = 3; SFX.learn();
     return say(['Máquina de café. Energia restaurada e garrafa térmica cheia: 3 cafés para as batalhas.']);
   }
-  if (tile === 'X') return say(['Porta trancada. Uma placa diz: "Sala da Planilha. Entrada só com autorização da gerência."']);
-  if (tile === 'S') return say(['Prateleira lotada. Três caixas com o mesmo parafuso, cada uma com uma etiqueta diferente.']);
-  if (tile === 'D') return say(['Na tela: "cadastro_fornecedores_NOVO (2).xlsx". Melhor não mexer.']);
-  if (tile === 'M') return say(['A máquina está parada esperando o código certo do material.']);
+  if (CH.flavor[tile]) say([CH.flavor[tile]]);
 }
 function updateExplore() {
   const p = G.p;
@@ -447,13 +739,11 @@ function updateExplore() {
 }
 
 function drawFloor(tx, ty) {
-  const x = tx * T, y = ty * T;
-  if (ty < 5) {
-    const col = tx >= 14 ? ((tx + ty) % 2 ? '#2b6a6f' : C.t) : ((tx + ty) % 2 ? C.l : '#8aa3b6');
-    rect(x, y, T, T, col);
-  } else {
-    rect(x, y, T, T, C.gr); rect(x, y, T, 1, '#4d6079'); rect(x, y, 1, T, '#4d6079');
-    if ((tx * 7 + ty * 3) % 11 === 0) rect(x + 5, y + 9, 3, 1, '#4d6079');
+  const x = tx * T, y = ty * T, z = zoneOf(tx, ty) || CH.base;
+  rect(x, y, T, T, z.floor[(tx + ty) % z.floor.length]);
+  if (z.line) {
+    rect(x, y, T, 1, z.line); rect(x, y, 1, T, z.line);
+    if ((tx * 7 + ty * 3) % 11 === 0) rect(x + 5, y + 9, 3, 1, z.line);
   }
 }
 function drawTile(ch, tx, ty) {
@@ -495,6 +785,28 @@ function drawTile(ch, tx, ty) {
       for (let i = 0; i < 16; i += 4) rect(x + 1, y + i, 14, 2, '#8e3044');
       rect(x + 6, y + 6, 4, 5, C.y); rect(x + 7, y + 8, 2, 2, C.k);
       break;
+    case 'K':   // pallet com caixas
+      rect(x + 1, y + 12, 14, 3, '#7a4a36'); rect(x + 1, y + 14, 14, 1, C.k);
+      rect(x + 2, y + 3, 6, 9, C.k); rect(x + 3, y + 4, 4, 7, C.o); rect(x + 3, y + 7, 4, 1, C.y);
+      rect(x + 8, y + 5, 6, 7, C.k); rect(x + 9, y + 6, 4, 5, C.y); rect(x + 9, y + 8, 4, 1, C.o);
+      break;
+    case 'R':   // rack de servidor
+      rect(x + 1, y, 14, 16, C.k); rect(x + 2, y + 1, 12, 14, C.dg);
+      for (let i = 0; i < 4; i++) {
+        rect(x + 3, y + 2 + i * 3, 10, 2, '#20233a');
+        rect(x + 11, y + 2 + i * 3, 1, 1, ((frame >> 3) + i + tx) % 5 ? C.lg : C.r);
+        rect(x + 9, y + 2 + i * 3, 1, 1, ((frame >> 4) + i) % 2 ? C.cy : C.dg);
+      }
+      break;
+    case 'Q': { // painel da fila de integração
+      rect(x, y + 1, T, 12, C.k); rect(x + 1, y + 2, 14, 10, '#14162a');
+      for (let i = 0; i < 4; i++) {
+        const h = 2 + ((frame >> 4) + i * 3 + tx) % 6;
+        rect(x + 2 + i * 3, y + 11 - h, 2, h, i % 2 ? C.r : C.y);
+      }
+      rect(x + 7, y + 13, 2, 3, C.k);
+      break;
+    }
   }
 }
 function drawMark(x, y, col) {
@@ -523,12 +835,15 @@ function drawPlayer() {
 function drawExplore() {
   for (let y = 0; y < map.length; y++) for (let x = 0; x < map[y].length; x++) drawTile(map[y][x], x, y);
   // caixas andando nas esteiras
-  [7, 11].forEach((row, r) => { for (let i = 0; i < 3; i++) {
-    const px = 48 + ((frame * 0.5 + i * 53 + r * 27) % 152);
-    rect(px, row * T + 4, 8, 7, C.k); rect(px + 1, row * T + 5, 6, 5, C.o); rect(px + 1, row * T + 7, 6, 1, C.y);
-  } });
+  CH.belts.forEach(({ row, from, to }, r) => {
+    const span = (to - from + 1) * T - 8, boxes = span > 100 ? 3 : 2;
+    for (let i = 0; i < boxes; i++) {
+      const px = from * T + ((frame * 0.5 + i * (span / boxes) + r * 27) % span);
+      rect(px, row * T + 4, 8, 7, C.k); rect(px + 1, row * T + 5, 6, 5, C.o); rect(px + 1, row * T + 7, 6, 1, C.y);
+    }
+  });
   const p = G.p, k = p.moving ? p.prog : 0;
-  const list = ENT.filter(e => !e.gone).map(e => ({ y:e.y, draw:() => drawEnt(e) }));
+  const list = CH.ents.filter(e => !e.gone).map(e => ({ y:e.y, draw:() => drawEnt(e) }));
   list.push({ y:p.y + (p.ty - p.y) * k, draw:drawPlayer });
   list.sort((a, b) => a.y - b.y).forEach(o => o.draw());
   // HUD
@@ -549,71 +864,96 @@ function bfx(fx) { B.queue.push({ fx, started:false }); }
 
 function startBattle(e) {
   const d = ENEMIES[e.enemy];
-  if (d.boss && !G.flags.gov) return say(['A planilha nem te nota. Fale com a gerência primeiro.']);
+  if (d.boss && !G.flags.door) return say(['O chefe nem te nota. Fale com a gerência primeiro.']);
   B = { e, d, hp:d.hp, shown:d.hp, max:d.hp, shield:!!d.shield, shieldShown:!!d.shield, merged:false,
+        links:d.links || 0, linksShown:d.links || 0, diagnosed:false, diagShown:false,
         menu:'main', cur:0, scur:0, queue:[], chars:0, shake:0, hurt:0, flash:0, t:0, miss:0, hinted:false, dead:false, deadT:0 };
   G.mode = 'battle'; SFX.ok();
   d.intro.forEach(s => bq(s));
 }
 function useSkill(id) {
-  const d = B.d, sk = SKILLS[id], bonus = G.lvl - 1;
-  let dmg, note, big = false, dropShield = false;
+  // bônus pela metade: no fim do cap. 2 o ataque comum não pode superar a regeneração do chefe
+  const d = B.d, sk = SKILLS[id], bonus = Math.floor((G.lvl - 1) / 2);
+  let dmg, note, big = false, dropShield = false, cutLinks = false;
   G.turns++;
   bq(`Você usou ${sk.name.toUpperCase()}!`);
   if (B.shield && id !== 'governanca') { dmg = 1; note = 'Ninguém é dono da planilha: a correção não se sustenta.'; }
   else if (B.shield) { dmg = 6 + bonus; note = 'A planilha ganhou um DONO e regras escritas. O escudo caiu!'; B.shield = false; dropShield = big = true; }
-  else if (id === d.weak) {
+  else if (id === d.weak && d.needsDiagnosis && !B.diagnosed) {
+    dmg = -6; note = 'Reprocessou sem corrigir: falhou de novo pelo mesmo motivo, e a fila cresceu!'; B.miss += 2;
+  } else if (id === d.weak) {
     dmg = rnd(10, 13) + bonus; big = true; note = 'É SUPER EFICAZ! Você atacou a causa raiz.';
-    if (d.regen && !B.merged) { B.merged = true; note = 'Cópias mescladas no registro mestre! Elas não voltam mais.'; }
+    if (d.regen && !B.merged) { B.merged = true; note = d.superMsg; }
+    if (d.links && B.links > 0) { B.links = 0; cutLinks = true; note = d.superMsg; }
   } else { dmg = rnd(3, 5) + bonus; note = 'Ajuda um pouco, mas não resolve a causa.'; B.miss++; }
-  B.hp = Math.max(0, B.hp - dmg);
+  B.hp = Math.max(0, Math.min(B.max, B.hp - dmg));
   const hpNow = B.hp;
-  bq(`${note} (-${dmg})`, () => { B.shown = hpNow; B.shake = 12; B.flash = 8; if (dropShield) B.shieldShown = false; (big ? SFX.super : SFX.hit)(); });
+  const label = dmg >= 0 ? `(-${dmg})` : `(+${-dmg} para o inimigo)`;
+  bq(`${note} ${label}`, () => {
+    B.shown = hpNow;
+    if (dmg < 0) { SFX.bad(); return; }
+    B.shake = 12; B.flash = 8;
+    if (dropShield) B.shieldShown = false;
+    if (cutLinks) B.linksShown = 0;
+    (big ? SFX.super : SFX.hit)();
+  });
   if (hpNow <= 0) victory(); else enemyTurn();
 }
 function enemyTurn() {
   const d = B.d;
-  if (d.regen && !B.merged && B.hp < B.max) {
-    const n = Math.min(d.regen, B.max - B.hp); B.hp += n; const hpNow = B.hp;
+  const regen = d.links ? B.links : (d.regen && !B.merged ? d.regen : 0);
+  if (regen && B.hp < B.max) {
+    const n = Math.min(regen, B.max - B.hp); B.hp += n; const hpNow = B.hp;
     bq(d.regenMsg.replace('{n}', n), () => { B.shown = hpNow; SFX.bad(); });
   }
   const [msg, base] = d.attacks[rnd(0, d.attacks.length - 1)];
-  const dmg = base + rnd(0, 1);
+  const dmg = base + rnd(0, 1) + (B.links > 0 ? 1 : 0);
   G.hp = Math.max(0, G.hp - dmg);
   const hpNow = G.hp;
   bq(`${d.name}: ${msg} (-${dmg} de energia)`, () => { G.shownHp = hpNow; B.hurt = 14; SFX.hurt(); });
   if (hpNow <= 0) return defeat();
-  if (d.regen && !B.merged && B.miss >= 2 && !B.hinted) {
-    B.hinted = true;
-    bq('Dica: as cópias se multiplicam mais rápido do que você corrige. Alguém no Almoxarifado deve saber lidar com isso.');
-  }
-  if (d.boss && !B.shield && !G.skills.includes('workflow') && B.miss >= 2 && !B.hinted) {
-    B.hinted = true;
-    bq('Dica: sem um fluxo de aprovação, a planilha volta a crescer. A Ana, de Compras, conhece o WORKFLOW.');
+  if (d.hint && B.miss >= 2 && !B.hinted) {
+    const h = d.hint(B);
+    if (h) { B.hinted = true; bq(h); }
   }
 }
 function victory() {
   const d = B.d, e = B.e;
   bq(`${d.name} foi corrigido!`, () => { B.dead = true; SFX.win(); });
-  bq(`Você subiu para o nível ${G.lvl + 1}! Energia restaurada.`, () => { G.lvl++; G.maxHp += 5; G.hp = G.shownHp = G.maxHp; });
-  bfx(() => { e.gone = true; if (!d.boss) G.wins++; Q = { d, cur:0 }; G.mode = 'quiz'; });
+  // no cap. 2 subir de nível não enche a energia: o desgaste entre lutas faz parte da dificuldade
+  const heal = CH.levelHeal;
+  bq(`Você subiu para o nível ${G.lvl + 1}! ${heal ? `+${heal} de energia.` : 'Energia restaurada.'}`,
+     () => { G.lvl++; G.maxHp += 5; G.hp = G.shownHp = heal ? Math.min(G.maxHp, G.hp + heal) : G.maxHp; });
+  bfx(() => { e.gone = true; if (!d.boss) G.wins++; Q = { d, cur:0, order:shuffle(d.quiz.opts.map((_, i) => i)) }; G.mode = 'quiz'; });
 }
 function defeat() {
   bq('Você foi soterrado de retrabalho...');
   bq('Depois de um café, você volta ao começo do turno. O problema continua lá.');
-  bfx(() => { G.hp = G.shownHp = G.maxHp; G.coffee = 3; Object.assign(G.p, { x:9, y:13, tx:9, ty:13, dir:'up', moving:false, cool:20 }); G.mode = 'explore'; onStep(); });
+  bfx(() => {
+    G.hp = G.shownHp = G.maxHp; G.coffee = 3;
+    Object.assign(G.p, { x:CH.start.x, y:CH.start.y, tx:CH.start.x, ty:CH.start.y, dir:'up', moving:false, cool:20 });
+    G.mode = 'explore'; onStep();
+  });
 }
 const MENU = ['HABILIDADES', 'CAFÉ', 'ANALISAR', 'RECUAR'];
 function menuAction(i) {
   if (i === 0) { B.menu = 'skills'; B.scur = Math.min(B.scur, G.skills.length - 1); return; }
   if (i === 1) {
-    if (G.coffee <= 0) return bq('Acabou o café! A máquina fica no Chão de Fábrica.');
+    if (G.coffee <= 0) return bq('Acabou o café! Procure a máquina de café no mapa.');
     if (G.hp >= G.maxHp) return bq('Sua energia já está cheia.');
     G.coffee--; const heal = Math.min(12, G.maxHp - G.hp); G.hp += heal; const h = G.hp;
     bq(`Você tomou um café. +${heal} de energia.`, () => { G.shownHp = h; SFX.learn(); });
     return enemyTurn();
   }
-  if (i === 2) return B.d.analyze.forEach(s => bq(s));
+  if (i === 2) {
+    const d = B.d;
+    if (d.needsDiagnosis && !B.diagnosed) {
+      B.diagnosed = true;
+      d.diagnosis.forEach((s, j) => bq(s, j === d.diagnosis.length - 1 ? () => { B.diagShown = true; SFX.learn(); } : null));
+      return;
+    }
+    return d.analyze.forEach(s => bq(s));
+  }
   bq('Você recuou para pensar melhor.');
   bfx(() => { G.mode = 'explore'; G.p.cool = 30; });
 }
@@ -659,8 +999,18 @@ function drawBattle() {
     drawSpr(d.spr, d.pal, ex, ey, sc);
     ctx.globalAlpha = 1;
   }
-  box(6, 6, 172, 30); txt(d.name, 12, 11); bar(12, 24, 160, B.shown / B.max, C.r);
-  if (B.shieldShown && (frame >> 4) % 2) { txt('ESCUDO:', 10, 42, C.y); txt('SEM DONO', 10, 54, C.y); }
+  box(6, 6, 200, 30); txt(d.name, 12, 11); bar(12, 24, 188, B.shown / B.max, C.r);
+  // estado especial do inimigo
+  const blink = (frame >> 4) % 2;
+  if (B.shieldShown && blink) { txt('ESCUDO:', 10, 42, C.y); txt('SEM DONO', 10, 54, C.y); }
+  if (d.links) {
+    if (B.linksShown > 0) { txt('INTERFACES', 10, 42, C.y); txt(`DIRETAS: ${B.linksShown}`, 10, 54, C.y); }
+    else { txt('HUB DE MDM', 10, 42, C.lg); txt('ATIVO', 10, 54, C.lg); }
+  }
+  if (d.needsDiagnosis) {
+    if (!B.diagShown) { if (blink) { txt('CAUSA:', 10, 42, C.y); txt('???', 10, 54, C.y); } }
+    else { txt('CAUSA:', 10, 42, C.lg); txt('CORRIGIDA', 10, 54, C.lg); }
+  }
   drawSpr('personBack', 'player', 26, 104, 3);
   box(190, 122, 126, 34); txt(`ANALISTA Nv${G.lvl}`, 196, 128);
   bar(196, 141, 60, G.shownHp / G.maxHp, G.shownHp / G.maxHp < 0.34 ? C.r : C.g); txt(`${G.shownHp}/${G.maxHp}`, 262, 140);
@@ -676,11 +1026,15 @@ function drawBattle() {
       txt(s, x, y, sel ? C.y : C.w);
     });
   } else if (!B.queue.length) {
-    G.skills.forEach((id, i) => {
-      const sel = B.scur === i, y = 168 + i * 13;
+    // lista com rolagem: mostra 5 habilidades por vez
+    const n = G.skills.length, off = Math.max(0, Math.min(B.scur - 2, n - 5));
+    G.skills.slice(off, off + 5).forEach((id, j) => {
+      const i = off + j, sel = B.scur === i, y = 168 + j * 13;
       if (sel) txt('>', 12, y, C.y);
       txt(SKILLS[id].name.toUpperCase(), 22, y, sel ? C.y : C.w);
     });
+    if (off > 0) txt('^', 140, 166, C.l);
+    if (off + 5 < n) txt('v', 140, 222, C.l);
     wrap(SKILLS[G.skills[B.scur]].desc, 150).forEach((ln, i) => txt(ln, 160, 168 + i * 13, C.l));
   }
   if (B.hurt && B.hurt % 4 < 2) rect(-4, -4, W + 8, H + 8, 'rgba(177,62,83,.22)');
@@ -694,7 +1048,7 @@ function updateQuiz() {
   if (press('up')) { Q.cur = (Q.cur + n - 1) % n; SFX.blip(); }
   if (press('down')) { Q.cur = (Q.cur + 1) % n; SFX.blip(); }
   if (!press('ok')) return;
-  const right = Q.cur === qz.a, d = Q.d;
+  const right = Q.order[Q.cur] === qz.a, d = Q.d;
   if (right) { G.quizOk++; SFX.win(); } else SFX.bad();
   G.quality = Math.min(100, G.quality + 15);
   G.lessons.push({ title:d.name, text:qz.lesson });
@@ -702,7 +1056,7 @@ function updateQuiz() {
                  ...qz.lesson.map(t => ({ who:'Lição de MDM', text:t }))];
   G.mode = 'explore';
   if (d.boss) return say(pages, () => { G.mode = 'end'; SFX.win(); });
-  if (G.wins === 3) pages.push({ who:'Rádio', text:'Helena falando: ótimo trabalho! Me encontre perto da porta trancada, no Chão de Fábrica.' });
+  if (G.wins === need()) pages.push({ who:'Rádio', text:CH.radio });
   else pages.push('Lição guardada no caderno (tecla C).');
   say(pages);
 }
@@ -712,10 +1066,10 @@ function drawQuiz() {
   txt('PERGUNTA DO ANALISTA', 160, 18, C.y, 'center');
   const qz = Q.d.quiz;
   wrap(qz.q, 280).forEach((ln, i) => txt(ln, 20, 40 + i * 13));
-  qz.opts.forEach((o, i) => {
+  Q.order.forEach((oi, i) => {
     const sel = Q.cur === i, y = 84 + i * 40;
     if (sel) txt('>', 18, y, C.y);
-    wrap(`${'ABC'[i]}) ${o}`, 262).forEach((ln, j) => txt(ln, 32, y + j * 13, sel ? C.y : C.w));
+    wrap(`${'ABC'[i]}) ${qz.opts[oi]}`, 262).forEach((ln, j) => txt(ln, 32, y + j * 13, sel ? C.y : C.w));
   });
   txt('ENTER: responder', 160, 212, C.l, 'center');
 }
@@ -731,23 +1085,40 @@ function drawSkyline() {
   });
   for (let i = 0; i < 18; i++) rect(30 + i * 16, 180, 6, 4, (i + (frame >> 5)) % 3 ? C.y : C.o);
 }
+function updateTitle() {
+  const n = CHAPTERS.length;
+  if (press('up')) { G.titleCur = (G.titleCur + n - 1) % n; SFX.blip(); }
+  if (press('down')) { G.titleCur = (G.titleCur + 1) % n; SFX.blip(); }
+  if (press('ok')) { SFX.ok(); startChapter(G.titleCur, false); }
+}
 function drawTitle() {
   rect(0, 0, W, H, '#14162a');
   drawSkyline();
-  txt('JORNADA DO', 160, 34, C.l, 'center', 8);
-  txt('ANALISTA', 160, 50, C.y, 'center', 16);
-  txt('DE MDM', 160, 72, C.y, 'center', 16);
-  txt('Capítulo 1: A Fábrica Despadronizada', 160, 100, C.w, 'center');
-  if ((frame >> 5) % 2) txt('PRESSIONE ENTER', 160, 200, C.lg, 'center');
+  txt('JORNADA DO', 160, 26, C.l, 'center', 8);
+  txt('ANALISTA', 160, 42, C.y, 'center', 16);
+  txt('DE MDM', 160, 64, C.y, 'center', 16);
+  box(8, 92, 304, 52);
+  CHAPTERS.forEach((ch, i) => {
+    const sel = G.titleCur === i, y = 102 + i * 18;
+    if (sel) txt('>', 16, y, C.y);
+    txt(`Cap. ${i + 1}: ${ch.title}`, 28, y, sel ? C.y : C.w);
+  });
+  if ((frame >> 5) % 2) txt('ENTER para começar', 160, 200, C.lg, 'center');
   txt('Um RPG sobre gestão de dados mestres', 160, 222, C.l, 'center');
+}
+function updateEnd() {
+  if (!press('ok')) return;
+  if (CHAPTERS[CHI + 1]) startChapter(CHI + 1, true); else newGame();
 }
 function drawEnd() {
   rect(0, 0, W, H, '#14162a');
-  const lines = [['FIM DO CAPÍTULO 1', C.y], ['', 0], ['A fábrica agora tem uma', C.w], ['fonte única da verdade.', C.w], ['', 0],
-    [`Qualidade dos dados: ${G.quality}%`, C.lg], [`Acertos no quiz: ${G.quizOk}/4`, C.lg], [`Ações em batalha: ${G.turns}`, C.lg], ['', 0],
-    ['Capítulo 2: a integração com o ERP', C.l], ['(em construção)', C.l]];
+  const total = CH.ents.filter(e => e.enemy).length;
+  const next = CHAPTERS[CHI + 1];
+  const lines = [[`FIM DO CAPÍTULO ${CHI + 1}`, C.y], ['', 0], [CH.end[0], C.w], [CH.end[1], C.w], ['', 0],
+    [`Qualidade dos dados: ${G.quality}%`, C.lg], [`Acertos no quiz: ${G.quizOk}/${total}`, C.lg], [`Ações em batalha: ${G.turns}`, C.lg], ['', 0],
+    next ? [`A seguir: ${next.title}`, C.l] : ['Capítulo 3: governança contínua', C.l], next ? ['', 0] : ['(em construção)', C.l]];
   lines.forEach(([s, c], i) => s && txt(s, 160, 30 + i * 14, c, 'center'));
-  if ((frame >> 5) % 2) txt('ENTER para jogar de novo', 160, 214, C.w, 'center');
+  if ((frame >> 5) % 2) txt(next ? 'ENTER para continuar' : 'ENTER para voltar ao início', 160, 214, C.w, 'center');
 }
 
 // ---------------------------------------------------------------- laço principal
@@ -755,12 +1126,12 @@ function update() {
   frame++;
   if (press('mute')) muted = !muted;
   switch (G.mode) {
-    case 'title':   if (press('ok')) { SFX.ok(); G.mode = 'explore'; say(INTRO, onStep); } break;
+    case 'title':   updateTitle(); break;
     case 'explore': updateExplore(); break;
     case 'dialog':  updateDialog(); break;
     case 'battle':  updateBattle(); break;
     case 'quiz':    updateQuiz(); break;
-    case 'end':     if (press('ok')) newGame(); break;
+    case 'end':     updateEnd(); break;
   }
   for (const k in hit) hit[k] = false;
 }
