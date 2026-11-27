@@ -7,6 +7,7 @@ import { CHAPTERS } from '../data/chapters';
 import { FASE1 } from '../data/fase1Mapa';
 import { FASE2 } from '../data/fase2Mapa';
 import { FASE3 } from '../data/fase3Mapa';
+import { isDone, unlocked } from '../progresso';
 
 /** módulos da tela inicial e as fases de cada um (chapter < 0 = fase da Governança) */
 interface Module { name: [string, string]; desc: string; color: string; items: { label: string; chapter: number }[] }
@@ -117,12 +118,22 @@ export class Title extends Phaser.Scene {
     const m = MODULES[this.mod];
     box(r, 8, 92, 304, 30 + m.items.length * 18);
     this.menu.add(txt(this, m.name.join(' '), 160, 100, m.color, 'center'));
-    m.items.forEach((it, i) => this.menu.add(txt(this, it.label, 28, 118 + i * 18, i === this.cur ? C.y : C.w)));
+    m.items.forEach((it, i) => {
+      const y = 118 + i * 18, open = this.isOpen(i);
+      this.menu.add(txt(this, it.label, 28, y, !open ? C.gr : i === this.cur ? C.y : isDone(it.chapter) ? C.lg : C.w));
+      if (!open) {   // cadeado
+        r(299, y + 4, 7, 5, C.gr); r(300, y + 1, 1, 3, C.gr); r(304, y + 1, 1, 3, C.gr); r(300, y, 5, 1, C.gr);
+        r(302, y + 6, 1, 2, C.dg);
+      }
+    });
     const cursor = txt(this, '>', 16, 118 + this.cur * 18, C.y);
     this.tweens.add({ targets: cursor, x: 19, duration: 350, yoyo: true, repeat: -1 });
     this.menu.add(cursor);
-    this.help.setText('ENTER começar   X voltar');
+    this.help.setText(this.isOpen(this.cur) ? 'ENTER começar   X voltar' : 'Conclua a fase anterior para liberar');
   }
+
+  /** a fase i do módulo aberto está liberada? */
+  isOpen(i: number) { return unlocked(MODULES[this.mod].items.map(it => it.chapter), i); }
 
   update() {
     if (this.leaving) return;
@@ -133,6 +144,7 @@ export class Title extends Phaser.Scene {
     if (press('back') && this.mod >= 0) { this.cur = this.mod; this.mod = -1; SFX.blip(); return this.build(); }
     if (!press('ok')) return;
     if (this.mod < 0) { this.mod = this.cur; this.cur = 0; SFX.ok(); return this.build(); }
+    if (!this.isOpen(this.cur)) { SFX.bad(); this.cameras.main.shake(150, 0.006); return; }
     const chapter = MODULES[this.mod].items[this.cur].chapter;
     SFX.ok(); this.leaving = true;
     this.cameras.main.fadeOut(250, 0, 0, 0);

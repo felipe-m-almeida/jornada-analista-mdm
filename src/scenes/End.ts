@@ -6,6 +6,7 @@ import { SFX } from '../sfx';
 import { G, run, newGame } from '../state';
 import { CHAPTERS } from '../data/chapters';
 import { skyline } from './Title';
+import { complete } from '../progresso';
 
 export class End extends Phaser.Scene {
   ready = false;
@@ -17,6 +18,7 @@ export class End extends Phaser.Scene {
     skyline(this);
     this.add.rectangle(160, 120, 320, 240, 0x14162a, 0.6).setDepth(1);
     const ch = run.ch, chi = run.chi, next = CHAPTERS[chi + 1];
+    complete(chi);
     const total = ch.ents.filter(e => e.enemy).length;
     const lines: [string, string][] = [[`FIM DA FASE ${chi + 1}`, C.y], ['', ''], [ch.end[0], C.w], [ch.end[1], C.w], ['', ''],
       [`Qualidade dos dados: ${G.quality}%`, C.lg], [`Acertos no quiz: ${G.quizOk}/${total}`, C.lg], [`Ações em batalha: ${G.turns}`, C.lg], ['', ''],

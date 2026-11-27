@@ -9,6 +9,7 @@ import { newGame } from '../state';
 import { DEBRIEFS, type DebriefSpec } from '../debriefs';
 import { Layer } from './academyUi';
 import { skyline } from './Title';
+import { complete, govChapter } from '../progresso';
 
 export class Debrief extends Phaser.Scene {
   spec!: DebriefSpec;
@@ -20,7 +21,10 @@ export class Debrief extends Phaser.Scene {
   foot!: Phaser.GameObjects.Text;
   constructor() { super('Debrief'); }
 
-  init(data: { key?: string }) { this.spec = DEBRIEFS[data.key ?? 'fase1'](); this.i = 0; }
+  key = 'fase1';
+  init(data: { key?: string }) { this.key = data.key ?? 'fase1'; this.spec = DEBRIEFS[this.key](); this.i = 0;
+    complete(govChapter(this.key));   // chegar ao debriefing conclui a fase da Governança
+  }
 
   create() {
     pixelCam(this).fadeIn(400, 0, 0, 0);
