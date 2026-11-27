@@ -1,7 +1,8 @@
 # Jornada do Analista de MDM — documento de design
 
 RPG retrô de navegador para ensinar por que a gestão de dados mestres (MDM) importa numa empresa.
-Arquivo único (`index.html`), sem build e sem dependências além da fonte *Press Start 2P*.
+Feito em Phaser 3 + TypeScript (Vite), com a fonte *Press Start 2P*. As regras (batalha, estado,
+dados) ficam fora do Phaser e têm testes; as cenas cuidam do desenho e das animações.
 
 ## Pilares
 
@@ -97,6 +98,35 @@ por vitória (até 100%).
 
 As alternativas de cada pergunta são embaralhadas a cada vez: a resposta certa não fica sempre
 na mesma letra.
+
+## Visual
+
+- **Personagens 16×24**, montados por partes em `src/characters.ts`: corpo base com luz e sombra,
+  cabelo (curto, longo, espetado, careca, coque, capacete) e acessórios (óculos, fone, bigode,
+  gravata, crachá, prancheta, caneca, maleta, colete). Frente, costas e lado, com passo e piscada.
+- **Mapa em visão 3/4:** parede com topo e frente de tijolo, rodapé, e na frente da parede janelas,
+  quadros de aviso, relógios, extintores e cartazes. O piso tem marcas e recebe a sombra das paredes
+  e dos móveis. Salas fechadas (Planilha, Servidores) ficam mais escuras.
+- **Luz:** brilho aditivo nas telas, painéis, servidores, máquinas, café e janelas, piscando de leve;
+  poeira no ar e vinheta nas bordas.
+- **Inimigos** ganham luz e sombra automáticas a partir do desenho original.
+- **Batalha:** o fundo é o próprio lugar da luta, ampliado e escurecido, com plataformas de luz.
+- **Interface:** caixas com canto arredondado, sombra e degradê; barras com brilho e sombra.
+
+## Animações e efeitos
+
+- **Título:** letras caem com quique, fumaça nas chaminés, janelas que acendem, os três avatares
+  desfilando na calçada.
+- **Mapa:** personagens com passo animado, poeira ao andar, vapor na máquina de café, inimigos
+  flutuando, NPCs que piscam, olham em volta e se viram para quem chega para conversar, faixa da sala deslizando, tremor e faíscas ao abrir a porta.
+- **Diálogo:** caixa desliza para cima, retrato de quem fala, som de digitação.
+- **Entrada na batalha:** flash e faixas pretas fechando a tela; inimigo e avatar entram deslizando.
+- **Batalha:** inimigo avança contra o analista ao atacar, pisca branco e recua ao levar dano, número de dano flutuando, partículas no
+  golpe certo, tela treme e pisca vermelho quando o analista apanha, escudo do Planilhão que se
+  estilhaça, fios do Espaguete que viram estrela do hub de MDM ao centralizar, inimigo que se
+  desfaz em pixels ao ser vencido, brilho de subida de nível.
+- **Quiz:** alternativas entram deslizando, confete no acerto, tremor e a certa em verde no erro.
+- **Fim de capítulo:** fogos de artifício e linhas aparecendo uma a uma.
 
 ## Ideias para os próximos capítulos
 
