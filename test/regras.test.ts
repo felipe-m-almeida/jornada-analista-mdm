@@ -8,7 +8,8 @@ import { CHARS, charRows } from '../src/characters';
 import { SOLID } from '../src/tiles';
 import { Battle, noHooks } from '../src/battle';
 
-const ALL = ['padronizar', 'validar', 'mesclar', 'workflow', 'governanca', 'mapear', 'consultar', 'reprocessar', 'centralizar'];
+const ALL = ['padronizar', 'validar', 'mesclar', 'workflow', 'governanca', 'mapear', 'consultar', 'reprocessar', 'centralizar',
+             'bloquear', 'minimizar', 'perfilar', 'monitorar'];
 const drain = (b: Battle) => { while (b.queue.length) b.queue.shift()!.fx?.(); };
 
 /** joga uma luta; erros = quantas habilidades erradas usar antes de acertar, em cada luta */
@@ -18,10 +19,10 @@ function fight(key: string, errors: number) {
   drain(b);
   let wrongLeft = errors, guard = 0;
   while (!b.over && guard++ < 200) {
-    const d = b.d;
+    const d = b.d, shieldSkill = d.shieldSkill ?? 'governanca';
     if (G.hp <= 12 && G.coffee > 0) b.coffee();
-    else if (wrongLeft > 0) { wrongLeft--; b.useSkill(ALL.find(s => s !== d.weak && s !== 'governanca' && G.skills.includes(s))!); }
-    else if (b.shield) b.useSkill('governanca');
+    else if (wrongLeft > 0) { wrongLeft--; b.useSkill(ALL.find(s => s !== d.weak && s !== shieldSkill && !d.backfireOn?.includes(s) && G.skills.includes(s))!); }
+    else if (b.shield) b.useSkill(shieldSkill);
     else if (d.needsDiagnosis && !b.diagnosed) b.analyze();
     else b.useSkill(d.weak);
     drain(b);
@@ -106,6 +107,34 @@ describe('batalha', () => {
     b.useSkill('centralizar'); drain(b);
     expect(b.links).toBe(0); expect(b.linksShown).toBe(0);
   });
+  it('Indicador Mentiroso: só PERFILAR derruba o disfarce, e Governança não serve', () => {
+    beginChapter(CHAPTERS[2], 2, false); G.skills = ALL.slice();
+    const b = new Battle({ x: 0, y: 0, enemy: 'indicador' }); drain(b);
+    b.useSkill('governanca'); drain(b); expect(b.shield).toBe(true);
+    b.useSkill('perfilar'); drain(b); expect(b.shield).toBe(false);
+  });
+  it('CPF Exposto: replicar o cadastro cura o inimigo', () => {
+    beginChapter(CHAPTERS[2], 2, false); G.skills = ALL.slice();
+    const b = new Battle({ x: 0, y: 0, enemy: 'cpf' }); drain(b);
+    b.useSkill('validar'); drain(b); const hp = b.hp;
+    b.useSkill('centralizar'); drain(b); expect(b.hp).toBe(Math.min(b.max, hp + 6));
+  });
+  it('Fornecedor Zumbi: derrotado sem BLOQUEAR, levanta uma vez com metade da vida', () => {
+    beginChapter(CHAPTERS[2], 2, false); G.skills = ALL.slice(); G.lvl = 30; G.maxHp = G.hp = 999;
+    const b = new Battle({ x: 0, y: 0, enemy: 'zumbi' }); drain(b);
+    let guard = 0;
+    while (!b.revived && guard++ < 50) { b.useSkill('validar'); drain(b); }
+    expect(b.revived).toBe(true); expect(b.over).toBe(false);
+    expect(b.hp).toBe(Math.ceil(b.max / 2));
+  });
+  it('Endereço Envelhecido: o ataque cresce com o tempo até CONSULTAR', () => {
+    beginChapter(CHAPTERS[2], 2, false); G.skills = ALL.slice(); G.maxHp = G.hp = 999;
+    const b = new Battle({ x: 0, y: 0, enemy: 'endereco' }); drain(b);
+    b.useSkill('validar'); drain(b); b.useSkill('validar'); drain(b);
+    expect(b.age).toBe(2);
+    b.useSkill('consultar'); drain(b); const age = b.age;
+    if (!b.over) { b.useSkill('validar'); drain(b); expect(b.age).toBe(age); }
+  });
   it('vitória conta para a Helena só fora do chefe', () => {
     expect(need()).toBe(3);
     fight('desc', 0); expect(G.wins).toBe(1);
@@ -122,4 +151,7 @@ describe('dificuldade (60 partidas simuladas, sem voltar à copa)', () => {
   it('capítulo 2 sem erro: nunca perde', () => expect(rate(1, 0)).toBe(0));
   it('capítulo 2 com 1 erro por luta: perde às vezes', () => { const r = rate(1, 1); expect(r).toBeGreaterThan(0.05); expect(r).toBeLessThan(0.75); });
   it('capítulo 2 com 2 erros por luta: perde quase sempre', () => expect(rate(1, 2)).toBeGreaterThan(0.7));
+  it('capítulo 3 sem erro: nunca perde', () => expect(rate(2, 0)).toBe(0));
+  it('capítulo 3 com 1 erro por luta: perde às vezes', () => { const r = rate(2, 1); expect(r).toBeGreaterThan(0.05); expect(r).toBeLessThan(0.75); });
+  it('capítulo 3 com 2 erros por luta: perde quase sempre', () => expect(rate(2, 2)).toBeGreaterThan(0.7));
 });

@@ -27,7 +27,7 @@ export function beginChapter(ch: Chapter, i: number, carry: boolean) {
   run.ch = ch; run.chi = i;
   run.map = ch.map.map(r => r.split(''));
   ch.ents.forEach(e => { e.gone = false; });
-  if (!carry && i === 1) { G.lvl = 5; G.maxHp = 50; G.skills = ['padronizar', 'validar', 'mesclar', 'workflow', 'governanca']; }
+  if (!carry && ch.preset) { G.lvl = ch.preset.lvl; G.maxHp = ch.preset.maxHp; G.skills = [...ch.preset.skills]; }
   Object.assign(G, { hp:G.maxHp, shownHp:G.maxHp, coffee:3, flags:{}, wins:0, quality:40, quizOk:0, turns:0 });
   G.p = { x:ch.start.x, y:ch.start.y, dir:'up' };
 }

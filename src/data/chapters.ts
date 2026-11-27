@@ -95,6 +95,7 @@ export const CH1: Chapter = {
 
 export const CH2: Chapter = {
   title:'A Ponte com o ERP',
+  preset:{ lvl:5, maxHp:50, skills:['padronizar', 'validar', 'mesclar', 'workflow', 'governanca'] },
   map:[
     '####################',
     '#R.R.R#....#D.D.D..#',
@@ -181,4 +182,98 @@ export const CH2: Chapter = {
     { x:4,  y:2,  enemy:'espaguete' },
   ],
 };
-export const CHAPTERS: Chapter[] = [CH1, CH2];
+export const CH3: Chapter = {
+  title:'A Qualidade que Envelhece',
+  preset:{ lvl:10, maxHp:75, skills:['padronizar', 'validar', 'mesclar', 'workflow', 'governanca', 'mapear', 'consultar', 'reprocessar', 'centralizar'] },
+  map:[
+    '####################',
+    '#D.D.D#.....#QQ.QQ.#',
+    '#.....#.....#......#',
+    '#D.D.D#D.D..#......#',
+    '##.#####.####.######',
+    '#..................#',
+    '#..C.....SS.....SS.#',
+    '#..................#',
+    '#######.###X########',
+    '#K.K.K....#........#',
+    '#.........#.DDDD...#',
+    '#======...#........#',
+    '#.........#........#',
+    '#.........#........#',
+    '####################',
+  ],
+  start:{ x:9, y:7 },
+  door:{ x:11, y:8 },
+  zones:[
+    { name:'Atendimento',         x0:1,  y0:1,  x1:5,  y1:3,  floor:['#b3a48c', '#a8987f'] },
+    { name:'Compras',             x0:7,  y0:1,  x1:11, y1:3,  floor:['#8aa3b6', C.l] },
+    { name:'Sala de Indicadores', x0:13, y0:1,  x1:18, y1:3,  floor:['#29366f', '#253063'] },
+    { name:'Corredor',            x0:1,  y0:5,  x1:18, y1:7,  floor:[C.gr], line:'#4d6079' },
+    { name:'Expedição',           x0:1,  y0:9,  x1:9,  y1:13, floor:['#7d7a6a'], line:'#6b6858' },
+    { name:'Sala de Reunião',     x0:11, y0:9,  x1:18, y1:13, floor:[C.pu, '#3f1a3f'], dark:true },
+  ],
+  base:{ floor:[C.gr], line:'#4d6079' },
+  belts:[{ row:11, from:1, to:6 }],
+  levelHeal:10,
+  intro:[
+    'Seis meses depois. O MDM é o hub e o cadastro chega certo em todo sistema.',
+    { who:'Helena (Gerente)', text:'O projeto acabou, o time comemorou... e a qualidade começou a cair de novo, devagar.' },
+    { who:'Helena (Gerente)', text:'Dado envelhece: fornecedor fecha, cliente muda de endereço, a lei muda. E indicador bonito pode esconder sujeira.' },
+    { who:'Helena (Gerente)', text:'São quatro problemas pelo prédio. Resolva todos e me encontre no Corredor, perto da Sala de Reunião.' },
+    { who:'Helena (Gerente)', text:'Os inimigos aqui são mais espertos: alguns voltam, outros pioram com o tempo. Use o caderno (C) quando travar.' },
+  ],
+  radio:'Helena falando: o cadastro está em dia! Me encontre no Corredor, perto da Sala de Reunião.',
+  flavor:{
+    D:'Na tela: "Relatório de cadastros sem uso há mais de 2 anos: 1.240 registros".',
+    Q:'Painel de indicadores: tudo verde. Verde demais.',
+    S:'Armário de arquivo morto: pastas de fornecedores que não existem mais.',
+    K:'Pallet devolvido. A etiqueta diz: "Endereço não localizado".',
+    '=':'Esteira da doca: caixas voltando com o carimbo DEVOLVIDO.',
+    X:'Porta trancada. Uma placa diz: "Sala de Reunião. Planejamento do mutirão anual."',
+  },
+  end:['O cadastro fica bom', 'e continua bom.'],
+  ents:[
+    { x:1, y:2, pal:'otavio', mark:() => !has('minimizar'), talk() {
+        const who = 'Otávio (Dados Pessoais)';
+        if (has('minimizar')) return say([{ who, text:'Pergunta sempre: para que eu preciso desse dado? Sem resposta, não coleta.' }]);
+        say([{ who, text:'Sou o encarregado de dados pessoais. O cadastro de cliente guarda CPF, nascimento, telefone... e qualquer um vê tudo.' },
+             { who, text:'A LGPD pede finalidade: só se coleta o dado pessoal que tem uso, e só vê quem precisa.' },
+             { who, text:'Aprende a MINIMIZAR: corta o que não tem finalidade e mascara o resto. E nada de replicar isso para mais sistemas.' }],
+            () => { learn('minimizar'); teach('minimizar'); });
+    } },
+    { x:7, y:2, pal:'ana', mark:() => !has('bloquear'), talk() {
+        const who = 'Ana (Compras)';
+        if (has('bloquear')) return say([{ who, text:'Bloquear não é apagar. O histórico de compra e de nota continua lá para consulta.' }]);
+        say([{ who, text:'Lembra de mim? Agora o problema é outro: fornecedor que fechou continua ativo e aparece na busca.' },
+             { who, text:'Corrigir o cadastro não adianta, alguém usa de novo. Tem que BLOQUEAR para uso, com motivo e data.' }],
+            () => { learn('bloquear'); teach('bloquear'); });
+    } },
+    { x:18, y:3, pal:'paula', mark:() => !has('perfilar'), talk() {
+        const who = 'Paula (Qualidade de Dados)';
+        if (has('perfilar')) return say([{ who, text:'Indicador mede o que você manda medir. Perfila antes de confiar no número.' }]);
+        say([{ who, text:'O painel diz 100% de completude. Eu não acredito em número que nunca cai.' },
+             { who, text:'Aprende a PERFILAR: olhar o valor de verdade. Quantos são "XXX", quantos são zero, quantos fogem do formato.' }],
+            () => { learn('perfilar'); teach('perfilar'); });
+    } },
+    { x:2, y:12, pal:'rosa', talk() {
+        const who = 'Dona Rosa (Expedição)';
+        say([{ who, text:'De novo voltando caixa! O endereço estava certo quando cadastramos, quatro anos atrás.' },
+             { who, text:'O CEP mudou, a rua mudou de nome. Ninguém revisou. Você lembra: CONSULTAR A FONTE, e não só no dia do cadastro.' }]);
+    } },
+    { x:12, y:7, pal:'helena', mark:() => G.wins >= need() && !G.flags.door, talk() {
+        const who = 'Helena (Gerente)';
+        if (G.flags.door) return say([{ who, text:'O mutirão está na Sala de Reunião. Medir sempre, não limpar uma vez por ano.' }]);
+        if (G.wins < need()) return say([{ who, text:`A qualidade ainda está caindo. Progresso: ${G.wins}/${need()}.` }]);
+        say([{ who, text:'Você mostrou que qualidade não é projeto, é rotina.' },
+             { who, text:'Na Sala de Reunião está o MUTIRÃO DE LIMPEZA: todo ano a mesma força-tarefa, e todo ano a sujeira volta.' },
+             { who, text:'Leve isto: MONITORAR. Indicador contínuo, com meta, alerta e dono.' }],
+            () => { learn('monitorar'); openDoor(); say([`Nova habilidade: MONITORAR! ${SKILLS.monitorar.desc}`, 'A porta da Sala de Reunião foi destrancada!']); });
+    } },
+    { x:4,  y:2,  enemy:'cpf' },
+    { x:10, y:2,  enemy:'zumbi' },
+    { x:15, y:2,  enemy:'indicador' },
+    { x:7,  y:12, enemy:'endereco' },
+    { x:15, y:12, enemy:'mutirao' },
+  ],
+};
+export const CHAPTERS: Chapter[] = [CH1, CH2, CH3];

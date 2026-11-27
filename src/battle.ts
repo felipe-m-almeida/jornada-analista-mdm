@@ -8,7 +8,7 @@ import { G, run, has, rnd } from './state';
 export interface Msg { text?: string; fx?: () => void }
 
 /** o que as dicas dos inimigos podem consultar */
-export interface BattleView { merged: boolean; shield: boolean; diagnosed: boolean; links: number }
+export interface BattleView { merged: boolean; shield: boolean; diagnosed: boolean; links: number; age: number; revived: boolean }
 
 export interface Hooks {
   enemyHit(big: boolean, dmg: number): void;
@@ -39,6 +39,7 @@ export class Battle implements BattleView {
   links: number; linksShown: number;
   diagnosed = false; diagShown = false;
   miss = 0; hinted = false; over = false;
+  age = 0; revived = false;
   queue: Msg[] = [];
 
   constructor(public e: Ent, public hooks: Hooks = noHooks) {
@@ -57,16 +58,25 @@ export class Battle implements BattleView {
     let dmg: number, note: string, big = false, dropShield = false, cutLinks = false;
     G.turns++;
     this.say(`Você usou ${sk.name.toUpperCase()}!`);
-    if (this.shield && id !== 'governanca') { dmg = 1; note = 'Ninguém é dono da planilha: a correção não se sustenta.'; }
-    else if (this.shield) { dmg = 6 + bonus; note = 'A planilha ganhou um DONO e regras escritas. O escudo caiu!'; this.shield = false; dropShield = big = true; }
+    const shieldSkill = d.shieldSkill ?? 'governanca';
+    if (this.shield && id !== shieldSkill) { dmg = 1; note = d.shieldMsgs?.block ?? 'Ninguém é dono da planilha: a correção não se sustenta.'; }
+    else if (this.shield) {
+      dmg = 6 + bonus; note = d.shieldMsgs?.drop ?? 'A planilha ganhou um DONO e regras escritas. O escudo caiu!';
+      this.shield = false; dropShield = big = true;
+    }
     else if (id === d.weak && d.needsDiagnosis && !this.diagnosed) {
       dmg = -6; note = 'Reprocessou sem corrigir: falhou de novo pelo mesmo motivo, e a fila cresceu!'; this.miss += 2;
+    } else if (d.backfireOn?.includes(id)) {
+      dmg = -6; note = d.backfireMsg!; this.miss += 2;
     } else if (id === d.weak) {
       dmg = rnd(10, 13) + bonus; big = true; note = 'É SUPER EFICAZ! Você atacou a causa raiz.';
-      if (d.regen && !this.merged) { this.merged = true; note = d.superMsg!; }
+      if ((d.regen || d.ages) && !this.merged) { this.merged = true; note = d.superMsg!; }
       if (d.links && this.links > 0) { this.links = 0; cutLinks = true; note = d.superMsg!; }
     } else { dmg = rnd(3, 5) + bonus; note = 'Ajuda um pouco, mas não resolve a causa.'; this.miss++; }
     this.hp = Math.max(0, Math.min(this.max, this.hp - dmg));
+    // vencido sem a habilidade certa: volta uma vez, com metade da vida
+    const revive = this.hp <= 0 && !!d.revive && !this.revived && id !== d.weak;
+    if (revive) { this.revived = true; this.hp = Math.ceil(this.max / 2); }
     const hpNow = this.hp;
     const label = dmg >= 0 ? `(-${dmg})` : `(+${-dmg} para o inimigo)`;
     this.say(`${note} ${label}`, () => {
@@ -76,6 +86,7 @@ export class Battle implements BattleView {
       if (cutLinks) { this.linksShown = 0; this.hooks.linksCut(); }
       this.hooks.enemyHit(big, dmg);
     });
+    if (revive) this.say(d.reviveMsg!, () => { this.hooks.enemyHeal(hpNow); });
     if (hpNow <= 0) this.victory(); else this.enemyTurn();
   }
 
@@ -86,8 +97,13 @@ export class Battle implements BattleView {
       const n = Math.min(regen, this.max - this.hp); this.hp += n; const hpNow = this.hp;
       this.say(d.regenMsg!.replace('{n}', String(n)), () => { this.shown = hpNow; this.hooks.enemyHeal(n); });
     }
+    // dado que envelhece: cada turno sem a habilidade certa, o próximo erro dói mais
+    if (d.ages && !this.merged) {
+      this.age += d.ages;
+      if (this.age % 2 === 0) this.say(d.ageMsg!);
+    }
     const [msg, base] = d.attacks[rnd(0, d.attacks.length - 1)];
-    const dmg = base + rnd(0, 1) + (this.links > 0 ? 1 : 0);
+    const dmg = base + rnd(0, 1) + (this.links > 0 ? 1 : 0) + (d.ages && !this.merged ? Math.floor(this.age / 2) : 0);
     G.hp = Math.max(0, G.hp - dmg);
     const hpNow = G.hp;
     this.say(`${d.name}: ${msg} (-${dmg} de energia)`, () => { G.shownHp = hpNow; this.hooks.playerHurt(dmg); });

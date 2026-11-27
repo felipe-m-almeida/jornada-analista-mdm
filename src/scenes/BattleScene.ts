@@ -337,7 +337,10 @@ export class BattleScene extends Phaser.Scene {
   drawStatus() {
     const B = this.B, d = B.d, blink = (this.frame >> 4) % 2 === 1;
     let s = '', col = C.y;
-    if (B.shieldShown) s = blink ? 'ESCUDO:\nSEM DONO' : '';
+    if (B.shieldShown) s = blink ? d.shieldLabel ?? 'ESCUDO:\nSEM DONO' : '';
+    else if (d.ages) { if (B.merged) { s = 'REVISADO:\nEM DIA'; col = C.lg; } else s = `SEM REVISÃO:\n${B.age} MESES`; }
+    else if (d.revive) s = B.revived ? (blink ? 'LEVANTOU\nDE NOVO!' : '') : 'CADASTRO:\nATIVO';
+    else if (d.backfireOn) s = 'VISÍVEL\nA TODOS';
     else if (d.links) { if (B.linksShown > 0) s = `INTERFACES\nDIRETAS: ${B.linksShown}`; else { s = 'HUB DE MDM\nATIVO'; col = C.lg; } }
     else if (d.needsDiagnosis) { if (!B.diagShown) s = blink ? 'CAUSA:\n???' : ''; else { s = 'CAUSA:\nCORRIGIDA'; col = C.lg; } }
     this.status.setText(s).setColor(col);

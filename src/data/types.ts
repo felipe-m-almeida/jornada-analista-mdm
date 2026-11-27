@@ -21,6 +21,7 @@ export interface Chapter {
   zones: Zone[];
   base: { floor: string[]; line?: string };
   belts: { row: number; from: number; to: number }[];
+  preset?: { lvl: number; maxHp: number; skills: string[] };   // quem começa direto neste capítulo
   levelHeal: number;       // 0 = energia cheia ao subir de nível
   intro: Page[];
   radio: string;

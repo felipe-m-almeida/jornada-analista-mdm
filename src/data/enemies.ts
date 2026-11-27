@@ -5,6 +5,12 @@ type Has = (id: string) => boolean;
 export interface EnemyDef {
   name: string; spr: string; pal: string; hp: number; weak: string;
   regen?: number; shield?: boolean; boss?: boolean; links?: number; needsDiagnosis?: boolean;
+  shieldLabel?: string;   // texto do status enquanto o escudo está de pé
+  shieldSkill?: string;                          // habilidade que derruba o escudo (padrão: governanca)
+  shieldMsgs?: { block: string; drop: string };
+  backfireOn?: string[]; backfireMsg?: string;   // habilidades que pioram o problema
+  revive?: boolean; reviveMsg?: string;          // volta uma vez se for vencido sem a habilidade certa
+  ages?: number; ageMsg?: string;                // o ataque cresce a cada turno até a habilidade certa
   intro: string[]; analyze: string[]; diagnosis?: string[];
   attacks: [string, number][];
   regenMsg?: string; superMsg?: string;
@@ -123,5 +129,75 @@ export const ENEMIES: Record<string, EnemyDef> = {
            opts:['Cada sistema com seu cadastro e interface entre todos', 'Um hub de MDM com o registro mestre, publicando para todos', 'Exportar uma planilha toda sexta-feira'], a:1,
            lesson:['Ponto a ponto, as interfaces crescem rápido: n sistemas pedem n×(n-1)/2 ligações. Com um hub, são só n.',
                    'O MDM guarda o registro mestre e publica para cada sistema. Mudou na fonte, chega igual em todos.'] },
+  },
+  // ---------- fase 3: a qualidade que envelhece
+  zumbi: {
+    name:'Fornecedor Zumbi', spr:'zumbi', pal:'zumbi', hp:44, weak:'bloquear', revive:true,
+    intro:['Um FORNECEDOR ZUMBI se arrasta até Compras!', 'Sem nenhuma compra há 5 anos... e continua aparecendo na busca e recebendo pedido.'],
+    analyze:['O fornecedor encerrou as atividades, mas o cadastro segue ativo no sistema.', 'Corrigir um dado ou outro não adianta: enquanto estiver liberado, ele volta.', 'Fraqueza: BLOQUEAR para uso, com motivo e data.'],
+    attacks:[['um pedido de compra foi para o fornecedor zumbi!', 6], ['o comprador escolheu o zumbi na busca, de novo!', 7], ['pagamento antecipado para quem não entrega mais!', 8]],
+    reviveMsg:'O Fornecedor Zumbi levantou de novo! Sem bloqueio, alguém usou o cadastro outra vez.',
+    hint:(b, has) => !b.revived ? null : has('bloquear') ? 'Dica: corrigir não basta. Use BLOQUEAR para tirar o zumbi de circulação.'
+            : 'Dica: a Ana, de Compras, sabe como tirar de circulação quem não compra há anos.',
+    quiz:{ q:'Fornecedor sem nenhuma compra há 5 anos. O que fazer com o cadastro?',
+           opts:['Apagar o cadastro de vez', 'Bloquear para uso, registrando motivo e data', 'Deixar como está, vai que um dia compra'], a:1,
+           lesson:['Dado envelhece: fornecedor fecha, muda de CNPJ, para de vender. Cadastro ativo sem uso vira risco de pedido e pagamento errados.',
+                   'Bloqueie para uso com motivo e data, em vez de apagar: o histórico de compras e de notas continua consultável.'] },
+  },
+  cpf: {
+    name:'CPF Exposto', spr:'cpf', pal:'cpf', hp:44, weak:'minimizar',
+    backfireOn:['centralizar', 'mapear'],
+    backfireMsg:'Você espalhou o cadastro para mais sistemas: agora o CPF vaza em mais lugares!',
+    intro:['Um CPF EXPOSTO está à vista de todo mundo no Atendimento!', 'Cliente pessoa física: CPF, data de nascimento e telefone abertos para qualquer usuário.'],
+    analyze:['O cadastro guarda dado pessoal que ninguém usa, e mostra para quem não precisa ver.', 'Replicar esse cadastro para mais sistemas só aumenta o vazamento.', 'Fraqueza: MINIMIZAR (LGPD).'],
+    attacks:[['um estagiário exportou a base de clientes para uma planilha!', 7], ['o cliente pediu para saber quem vê os dados dele!', 6], ['um print do cadastro foi parar num grupo de mensagens!', 8]],
+    hint:(_b, has) => has('minimizar') ? 'Dica: replicar dado pessoal piora o vazamento. Use MINIMIZAR.'
+            : 'Dica: o Otávio, encarregado de dados pessoais, fica no Atendimento.',
+    quiz:{ q:'O cadastro de cliente pessoa física guarda data de nascimento, mas nenhum processo usa. O que fazer?',
+           opts:['Guardar mesmo assim, vai que precisa', 'Deixar de coletar e restringir quem vê o que sobrou', 'Replicar para todos os sistemas, por segurança'], a:1,
+           lesson:['LGPD: dado pessoal só se coleta com finalidade, e só o necessário para ela (minimização).',
+                   'O que fica guardado deve ser visto só por quem precisa: mascarar o CPF na tela e controlar acesso é parte do cadastro.'] },
+  },
+  indicador: {
+    name:'Indicador Mentiroso', spr:'indicador', pal:'indicador', hp:46, weak:'validar', shield:true, shieldSkill:'perfilar', shieldLabel:'COMPLETUDE:\n100% (?)',
+    shieldMsgs:{ block:'O painel diz 100% de completude: parece que não há nada para corrigir.',
+                 drop:'Você PERFILOU os dados: 31% dos campos "completos" têm XXX, 0 ou N/A. O disfarce caiu!' },
+    intro:['O INDICADOR MENTIROSO brilha na Sala de Indicadores!', '"Completude: 100%!" Só que metade dos campos está preenchida com XXX.'],
+    analyze:['Completude conta campo preenchido, não campo certo.', 'Preencher com XXX passa na regra de obrigatório e engana o indicador.', 'Primeiro PERFILAR para ver a verdade; depois VALIDAR barra o valor falso.'],
+    attacks:[['a diretoria comemorou 100% de qualidade!', 5], ['o telefone "00000000" ligou para lugar nenhum!', 6], ['o NCM "XXX" passou na regra de obrigatório!', 7]],
+    hint:(b, has) => b.shield ? (has('perfilar') ? 'Dica: o número engana. Use PERFILAR para ver o dado de verdade.'
+                                                 : 'Dica: a Paula, de Qualidade de Dados, sabe medir o dado de verdade.')
+            : 'Dica: agora que o valor falso apareceu, uma regra de VALIDAR barra o XXX na entrada.',
+    quiz:{ q:'O indicador de completude está em 100%, mas o telefone de metade dos clientes é "00000000". O que fazer?',
+           opts:['Comemorar o 100%', 'Perfilar os valores e validar o domínio: barrar XXX, 0 e N/A', 'Tirar o campo telefone do indicador'], a:1,
+           lesson:['Completude mede se o campo tem algo, não se o que tem é verdade. Perfilar o dado mostra os valores falsos (XXX, 0, N/A).',
+                   'Regras de domínio e formato na entrada barram o valor falso: obrigatório sozinho só obriga a digitar qualquer coisa.'] },
+  },
+  endereco: {
+    name:'Endereço Envelhecido', spr:'endereco', pal:'endereco', hp:44, weak:'consultar', ages:1,
+    intro:['O ENDEREÇO ENVELHECIDO volta pela doca, carimbado: DEVOLVIDO.', 'O CEP mudou, a rua ganhou outro nome... e o cadastro não foi revisto em 4 anos.'],
+    analyze:['O dado estava certo quando foi cadastrado. O mundo mudou, o cadastro não.', 'Quanto mais tempo sem revisão, mais caro fica cada erro.', 'Fraqueza: CONSULTAR FONTE (Correios e Receita).'],
+    attacks:[['a entrega voltou com o carimbo DEVOLVIDO!', 5], ['o frete foi cobrado duas vezes!', 6], ['o boleto foi para o endereço antigo!', 6]],
+    ageMsg:'Mais um mês sem revisão: o cadastro envelheceu, e o próximo erro dói mais.',
+    superMsg:'Endereço conferido nos Correios e na Receita: o cadastro volta a ficar em dia e para de envelhecer.',
+    hint:(_b, _has) => 'Dica: o endereço não estava errado, ficou velho. Consulte a fonte oficial antes que piore.',
+    quiz:{ q:'O endereço foi cadastrado certo há 4 anos e agora a entrega volta. O que faltou?',
+           opts:['Cadastrar melhor da primeira vez', 'Revisar o dado de tempos em tempos na fonte oficial', 'Trocar de transportadora'], a:1,
+           lesson:['Dado mestre envelhece: endereço, situação cadastral, contato. Certo no dia do cadastro não quer dizer certo para sempre.',
+                   'Defina de quanto em quanto tempo cada dado é revisto e consulte a fonte oficial na revisão, não só na criação.'] },
+  },
+  mutirao: {
+    name:'Mutirão de Limpeza', spr:'mutirao', pal:'mutirao', hp:80, weak:'monitorar', regen:8, boss:true,
+    intro:['MUTIRÃO DE LIMPEZA: "Todo dezembro eu limpo a base inteira! Em março está suja de novo, mas e daí?"',
+           '"Para que medir todo mês, se dá para fazer um projetão por ano?"'],
+    analyze:['Limpeza uma vez por ano: a qualidade sobe em dezembro e desce o ano inteiro.', 'Sem indicador contínuo, ninguém vê a sujeira voltando até virar prejuízo.', 'Fraqueza: MONITORAR, com meta, alerta e dono.'],
+    attacks:[['março chegou: 2.000 cadastros novos sem conferência!', 7], ['o projeto de limpeza estourou o prazo de novo!', 8], ['a planilha do mutirão sobrescreveu dado bom!', 9]],
+    regenMsg:'Ninguém está olhando: a sujeira volta. O mutirão recupera {n} de vida.',
+    superMsg:'Indicador com meta, alerta e dono: a sujeira não volta sem alguém ver.',
+    hint:(b, _has) => b.merged ? null : 'Dica: limpar sem medir não se sustenta. Use MONITORAR para a qualidade parar de cair.',
+    quiz:{ q:'Qual jeito mantém a qualidade do cadastro ao longo do ano?',
+           opts:['Um grande mutirão de limpeza por ano', 'Indicadores contínuos, com meta, alerta e dono para cada um', 'Esperar o usuário reclamar'], a:1,
+           lesson:['Qualidade de dado é processo, não projeto: limpar uma vez por ano sobe o número em dezembro e deixa cair o resto do ano.',
+                   'Indicador contínuo, com meta e alerta, mostra a sujeira chegando. E cada indicador precisa de um dono que aja quando ele cai.'] },
   },
 };
