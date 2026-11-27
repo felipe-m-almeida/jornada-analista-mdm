@@ -69,6 +69,20 @@ Mecânicas novas:
 - Medido em 60 partidas simuladas, sem voltar à copa: jogando sem erro, nunca perde e gasta cerca
   de 2 cafés; com 1 habilidade errada por luta, perde uma vez em ~1 de cada 4 partidas; com 2, quase sempre.
 
+## Avatares
+
+Depois de escolher o capítulo, o jogador escolhe um avatar. Os três são caricaturas para quem
+joga se reconhecer pela área:
+
+| Avatar | Traços | Nome na batalha |
+|---|---|---|
+| Analista de Cadastro | coque, óculos enormes, crachá e prancheta | CADASTRO |
+| Pessoal da TI | cabelo espetado, fone, moletom e caneca de café | TI |
+| Diretor | careca, bigode, terno, gravata vermelha e maleta | DIRETOR |
+
+O avatar é só visual: não muda habilidades nem números. A escolha fica salva no navegador
+e aparece marcada na próxima partida.
+
 No título dá para escolher o capítulo. Quem começa direto pelo capítulo 2 entra no nível 5, com as
 habilidades do capítulo 1. Quem vem do capítulo 1 mantém nível, habilidades e caderno.
 
